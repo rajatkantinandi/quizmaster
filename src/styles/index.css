@@ -120,7 +120,7 @@
     --input: #1e293b;
     --ring: #28b6bd;
     --border-gray: #404040;
-    --border-light: #333;
+    --border-light: var(--muted-foreground);
     --option-background: #2a2a4a;
     --correct-color: #40c057;
     --incorrect-color: #fa5252;

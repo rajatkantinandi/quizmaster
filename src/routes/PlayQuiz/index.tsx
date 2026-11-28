@@ -1,17 +1,18 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ArrowLeft, Star } from 'lucide-react';
 import QuestionPlay from '../../components/QuestionPlay';
 import { Question as IQuestion, QuizInfo, SelectedOptions, Team } from '../../types';
 import Timer from '../../components/Timer';
 import { useStore } from '../../useStore';
 import { defaultGameInfo, TrackingEvent } from '../../constants';
 import Scorecard from './Scorecard';
-import QuestionsList from './QuestionsList';
+import QuestionsList, { PointsLegend } from './QuestionsList';
 import { useNavigate } from 'react-router';
 import { cn } from '@/lib/utils';
 import Confetti from 'react-confetti-boom';
 import { track } from '../../helpers/track';
-import Icon from '../../components/Icon';
 
 const defaultQuizInfo: QuizInfo = {
   quizId: '',
@@ -280,14 +281,15 @@ export default function PlayQuiz({ gameId, userName }) {
   }
 
   function showQuestion(questionId: string | number, categoryId: string | number) {
-    const category = categories.find((x) => x.categoryId === categoryId);
+    const question = categories
+      .find((category) => category.categoryId === categoryId)
+      ?.questions.find((question) => question.questionId === questionId);
 
-    if (category) {
-      const question = category.questions.find((q) => q.questionId === questionId);
+    if (!question) return;
 
-      setSelectedQuestion(question || null);
-      setIsTimerRunning(true);
-    }
+    setSelectedQuestion(question);
+    setIsTimerRunning(true);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   const isGameCompleted = () => !!winnerIdsCsv;
@@ -342,23 +344,43 @@ export default function PlayQuiz({ gameId, userName }) {
     );
   }
 
+  const showTimer = shouldShowTimer();
+  const scorecard = <Scorecard teams={gameInfo.teams} currentTeamId={gameInfo.currentTeamId} winnerIdsCsv={winnerIdsCsv} />;
+
   return isLoading ? (
     <></>
   ) : (
-    <div className="relative">
-      <div className={cn('mb-5 flex flex-wrap items-center gap-2', shouldShowTimer() && 'pr-28 lg:pr-0')}>
-        {quizName && <h2 className="text-2xl font-bold">Play game for {quizName}</h2>}
-        <Button onClick={confirmCreateNewGame} variant="outline">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-6">
+      <div
+        className={cn(
+          'col-start-1 row-start-1 mb-2 flex min-w-0 content-start gap-2 max-lg:flex-col lg:col-span-2 lg:mb-5 lg:flex-wrap lg:items-center',
+          showTimer && 'max-lg:min-h-[84px]',
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-9 shrink-0 lg:hidden"
+            aria-label="Back to My quizzes"
+            onClick={() => navigate(`/my-quizzes/${userName || 'guest'}`)}
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+          </Button>
+          {quizName && <h2 className="min-w-0 break-words text-base font-bold lg:text-2xl">Play game for {quizName}</h2>}
+        </div>
+        {!selectedQuestion && <PointsLegend className="ml-11 lg:hidden" />}
+        <Button className="hidden lg:inline-flex" onClick={confirmCreateNewGame} variant="outline">
           Start a new game
         </Button>
       </div>
       {isGameCompleted() ? (
-        <h3 className="relative my-2.5 rounded-[10px] bg-[var(--qm-primary)] py-3 text-center text-primary-foreground before:absolute before:z-[-1] before:ml-[-8px] before:mt-[-24px] before:block before:h-[78px] before:w-[calc(100%+16px)] before:rounded-[10px] before:bg-[repeating-linear-gradient(45deg,var(--correct-color)_1%,var(--qm-primary)_3%)] before:content-[''] before:animate-border-roll">
+        <h3 className="relative col-span-2 row-start-2 my-2.5 rounded-[10px] bg-[var(--qm-primary)] py-3 text-center text-primary-foreground before:absolute before:z-[-1] before:ml-[-8px] before:mt-[-24px] before:block before:h-[78px] before:w-[calc(100%+16px)] before:rounded-[10px] before:bg-[repeating-linear-gradient(45deg,var(--correct-color)_1%,var(--qm-primary)_3%)] before:content-[''] before:animate-border-roll">
           🎉 {getWinnerMessage()}
         </h3>
       ) : (
         showExtraQuestionBanner && (
-          <h3 className="relative my-[5px] rounded-[10px] bg-default-button px-7 py-3 text-center text-base text-on-light">
+          <h3 className="relative col-span-2 row-start-2 my-[5px] rounded-[10px] bg-default-button px-7 py-3 text-center text-base text-on-light">
             Note: There are {allQuestions.length} questions but {gameInfo.teams.length} teams. So, the game will
             complete when each team answers equal number of questions with {allQuestions.length % gameInfo.teams.length}{' '}
             questions remaining.
@@ -373,107 +395,119 @@ export default function PlayQuiz({ gameId, userName }) {
           </h3>
         )
       )}
-      <div className="flex flex-1 flex-col gap-6 lg:flex-row">
-        <div
-          className={cn('min-w-0 flex-1', {
-            '[container-type:inline-size] [container-name:panel]': !selectedQuestion,
-          })}
-        >
-          {selectedQuestion ? (
-            <QuestionPlay
-              submitResponse={handleSubmitResponse}
+      <div
+        className={cn('col-span-2 col-start-1 row-start-3 min-w-0 lg:col-span-1', {
+          '[container-type:inline-size] [container-name:panel]': !selectedQuestion,
+        })}
+      >
+        {selectedQuestion ? (
+          <QuestionPlay
+            submitResponse={handleSubmitResponse}
+            selectedQuestion={selectedQuestion}
+            isAttempted={isQuestionAttempted}
+            isTimerRunning={isTimerRunning}
+            setIsTimerRunning={setIsTimerRunning}
+            continueGame={() => {
+              setSelectedQuestion(null);
+              setIsTimerRunning(true);
+            }}
+            isGameCompleted={isGameCompleted()}
+            selectedOptionIds={getSelectedOptionId(selectedQuestion)}
+            negativePointsMultiplier={negativePointsMultiplier}
+            minQuestionPoint={minQuestionPoint}
+            maxQuestionPoint={maxQuestionPoint}
+          />
+        ) : (
+          <>
+            {!winnerIdsCsv && attemptedQuestionIds.length === 0 && !isGameStarted && (
+              <div className="my-5 text-center">
+                <Button size="lg" onClick={startGame}>
+                  Start Game
+                </Button>
+              </div>
+            )}
+            <QuestionsList
+              categories={categories}
+              selectedOptionsData={selectedOptionsData}
+              teams={gameInfo.teams}
+              attemptedQuestionIds={attemptedQuestionIds}
               selectedQuestion={selectedQuestion}
-              isAttempted={isQuestionAttempted}
-              isTimerRunning={isTimerRunning}
-              setIsTimerRunning={setIsTimerRunning}
-              continueGame={() => {
-                setSelectedQuestion(null);
-                setIsTimerRunning(true);
-              }}
-              isGameCompleted={isGameCompleted()}
-              selectedOptionIds={getSelectedOptionId(selectedQuestion)}
-              negativePointsMultiplier={negativePointsMultiplier}
+              isQuestionPointsHidden={isQuestionPointsHidden}
+              shouldEnableQuestion={shouldEnableQuestion}
+              showQuestion={showQuestion}
               minQuestionPoint={minQuestionPoint}
               maxQuestionPoint={maxQuestionPoint}
             />
-          ) : (
-            <>
-              {!winnerIdsCsv && attemptedQuestionIds.length === 0 && !isGameStarted && (
-                <div className="my-5 text-center">
-                  <Button size="lg" onClick={startGame}>
-                    Start Game
-                  </Button>
-                </div>
-              )}
-              <QuestionsList
-                categories={categories}
-                selectedOptionsData={selectedOptionsData}
-                teams={gameInfo.teams}
-                attemptedQuestionIds={attemptedQuestionIds}
-                selectedQuestion={selectedQuestion}
-                isQuestionPointsHidden={isQuestionPointsHidden}
-                shouldEnableQuestion={shouldEnableQuestion}
-                showQuestion={showQuestion}
-                minQuestionPoint={minQuestionPoint}
-                maxQuestionPoint={maxQuestionPoint}
-              />
-            </>
-          )}
-          {isGameCompleted() && (
-            <div className="flex flex-wrap justify-center gap-2">
-              {!!selectedQuestion && (
-                <Button size="lg" className="my-2.5 mr-[5px]" variant="outline" onClick={() => setSelectedQuestion(null)}>
-                  Show question list
-                </Button>
-              )}
-              <Button size="lg" className="my-2.5" onClick={() => navigate(`/my-quizzes/${userName}`)}>
-                Go to home
+          </>
+        )}
+        {isGameCompleted() && (
+          <div className="flex flex-wrap justify-center gap-2">
+            {!!selectedQuestion && (
+              <Button size="lg" className="my-2.5 mr-[5px]" variant="outline" onClick={() => setSelectedQuestion(null)}>
+                Show question list
               </Button>
-              {isAddedFromCatalog && (
-                <Button
-                  size="lg"
-                  className="m-lg"
-                  variant="default"
-                  leftIcon={<Icon name="rating" width={24} height={24} />}
-                  onClick={openRateQuizModal}
-                >
-                  Rate this Quiz
-                </Button>
+            )}
+            <Button size="lg" className="my-2.5" onClick={() => navigate(`/my-quizzes/${userName}`)}>
+              Go to home
+            </Button>
+            {isAddedFromCatalog && (
+              <Button
+                size="lg"
+                className="m-lg"
+                variant="default"
+                leftIcon={<Star size={24} aria-hidden="true" />}
+                onClick={openRateQuizModal}
+              >
+                Rate this Quiz
+              </Button>
+            )}
+          </div>
+        )}
+        <Button className="mb-6 mt-4 lg:hidden" onClick={confirmCreateNewGame} variant="outline">
+          Start a new game
+        </Button>
+      </div>
+      <div className="sticky top-[calc(var(--app-header-height,0px)+0.5rem)] z-40 col-start-2 row-start-1 row-end-4 flex flex-col gap-1 lg:static lg:z-auto lg:row-start-3 lg:block">
+        {showTimer && (
+          <div>
+            <div
+              className="sr-only lg:not-sr-only"
+              style={{ opacity: isTimerRunning ? 1 : 0, transition: 'opacity 0.5s ease-in-out' }}
+            >
+              {showQuestionTimer ? (
+                <h3 className="text-center text-muted-foreground">Answer the question before timer ends</h3>
+              ) : (
+                <h3 className="text-center text-muted-foreground">Select a question before timer ends</h3>
               )}
             </div>
-          )}
-        </div>
-        <div className="contents lg:block lg:w-[320px] lg:shrink-0">
-          {shouldShowTimer() && (
-            <div className="absolute right-0 top-0 lg:static">
-              <div
-                className="sr-only lg:not-sr-only"
-                style={{ opacity: isTimerRunning ? 1 : 0, transition: 'opacity 0.5s ease-in-out' }}
-              >
-                {showQuestionTimer ? (
-                  <h3 className="text-center text-muted-foreground">Answer the question before timer ends</h3>
-                ) : (
-                  <h3 className="text-center text-muted-foreground">Select a question before timer ends</h3>
-                )}
-              </div>
-              <Timer
-                duration={showQuestionTimer ? timeLimit : selectionTimeLimit}
-                handleTimeUp={() => {
-                  if (showQuestionTimer) {
-                    handleSubmitResponse([]);
-                  } else if (selectionTimeLimit) {
-                    selectRandomQuestion();
-                  }
-                }}
-                key={showQuestionTimer ? selectedQuestion?.questionId : 'questionSelection'}
-                isTimerRunning={isTimerRunning}
-                setIsTimerRunning={setIsTimerRunning}
-                selectedQuestionId={selectedQuestion?.questionId}
-              />
-            </div>
-          )}
-          <Scorecard teams={gameInfo.teams} currentTeamId={gameInfo.currentTeamId} winnerIdsCsv={winnerIdsCsv} />
-        </div>
+            <Timer
+              duration={showQuestionTimer ? timeLimit : selectionTimeLimit}
+              handleTimeUp={() => {
+                if (showQuestionTimer) {
+                  handleSubmitResponse([]);
+                } else if (selectionTimeLimit) {
+                  selectRandomQuestion();
+                }
+              }}
+              key={showQuestionTimer ? selectedQuestion?.questionId : 'questionSelection'}
+              isTimerRunning={isTimerRunning}
+              setIsTimerRunning={setIsTimerRunning}
+              selectedQuestionId={selectedQuestion?.questionId}
+            />
+          </div>
+        )}
+        <div className="hidden pt-10 lg:block">{scorecard}</div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="h-9 bg-background px-3 hover:bg-accent lg:hidden">
+              Scores
+            </Button>
+          </DialogTrigger>
+          <DialogContent placement="bottom">
+            <DialogTitle className="mb-4">Scores</DialogTitle>
+            {scorecard}
+          </DialogContent>
+        </Dialog>
       </div>
       {!!winnerIdsCsv && (
         <>

@@ -201,28 +201,29 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
               )}
             </div>
           ))}
-          <div className="my-5 max-w-[860px] flex flex-col items-center">
+          <div className="my-5 flex max-w-[860px] items-center justify-center gap-2 sm:flex-col sm:gap-0">
             {mode !== 'automatic' && (
               <>
                 <Button
                   onClick={() => append(getEmptyTeam())}
-                  className="mx-auto w-[70%] rounded-[10px]"
+                  className="rounded-[10px] px-3 sm:w-[70%] sm:px-4"
                   variant="default"
-                  leftIcon={<Icon name="plus" width={18} color="black" aria-hidden="true" />}
+                  leftIcon={<Icon name="plus" width={18} aria-hidden="true" />}
                 >
                   Add team
                 </Button>
-                <Separator className="mt-5" />
-                <p className="text-center font-bold text-lg mb-2.5">OR</p>
+                <Separator className="mt-5 hidden sm:block" />
+                <p className="mb-2.5 hidden text-center text-lg font-bold sm:block">OR</p>
               </>
             )}
             <Button
               variant="filled"
-              className="mx-auto w-[70%] rounded-[10px]"
-              leftIcon={<Icon color="currentColor" name="randomTeam" width={20} />}
+              className="rounded-[10px] px-3 sm:w-[70%] sm:px-4"
+              leftIcon={<Icon color="currentColor" name="randomTeam" width={20} aria-hidden="true" />}
               onClick={showTeamGenerator}
             >
-              Random team generator
+              <span className="sm:hidden">Random teams</span>
+              <span className="hidden sm:inline">Random team generator</span>
             </Button>
           </div>
           {hasTooFewQuestions && (
@@ -285,8 +286,8 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
             </div>
           </div>
           <h4 className="text-lg font-semibold pt-5 mb-0.5">Time limits</h4>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
               <Checkbox
                 id="enable-time-limit"
                 aria-label="Enable time limit per question"
@@ -311,12 +312,12 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
               }}
               type="number"
               size="md"
-              className="max-w-[70px] shrink-0"
+              className="w-20 flex-none"
               control={control}
             />
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
               <Checkbox
                 id="enable-selection-time-limit"
                 aria-label="Enable question selection time limit"
@@ -341,7 +342,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
               }}
               type="number"
               size="md"
-              className="max-w-[70px] shrink-0"
+              className="w-20 flex-none"
               control={control}
             />
           </div>

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem as Radio } from '@/components/ui/radio-group';
+import { ArrowLeft } from 'lucide-react';
 import Icon from '../../components/Icon';
 import { cn } from '@/lib/utils';
 import { plural } from '../../helpers/textHelpers';
@@ -431,9 +432,18 @@ export default function ConfigureQuiz({
       <form onSubmit={handleSubmit(onFormSubmit)}>
         <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
           <div className="w-full lg:max-w-[470px] lg:flex-1">
-            <div className="flex items-center pb-2.5 mb-5">
-              <h2 className="text-2xl font-bold">{quizName}</h2>
-              <Button size="icon" variant="ghost" aria-label="Edit quiz name" className="ml-2" onClick={changeQuizName}>
+            <div className="mb-3 flex items-center gap-2 lg:mb-5 lg:pb-2.5">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-9 shrink-0 lg:hidden"
+                aria-label={isPreview ? 'Back to Catalog' : 'Back to My quizzes'}
+                onClick={() => navigate(`/${isPreview ? 'catalog' : 'my-quizzes'}/${userName}`)}
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+              </Button>
+              <h2 className="min-w-0 break-words text-base font-bold lg:text-2xl">{quizName}</h2>
+              <Button size="icon" variant="ghost" aria-label="Edit quiz name" className="shrink-0" onClick={changeQuizName}>
                 <Icon name="pencil" width={20} />
               </Button>
             </div>
@@ -592,6 +602,7 @@ export default function ConfigureQuiz({
         <Modal
           modalProps={{
             title: isAddingQuestion ? 'Add new question' : 'Edit question',
+            bodyClassName: 'max-sm:pr-0',
             body: (
               <QuestionEdit
                 questionNum={activeQuestionIndex + 1}

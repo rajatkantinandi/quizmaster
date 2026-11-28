@@ -8,10 +8,12 @@ function ImportQuizzesButton({
   size = 'default',
   radius = 'md',
   className,
+  compactOnMobile = false,
 }: {
   size?: 'sm' | 'default' | 'lg' | 'xl' | 'icon';
   radius?: string;
   className?: string;
+  compactOnMobile?: boolean;
 }): React.JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -37,11 +39,16 @@ function ImportQuizzesButton({
       <Button
         size={size}
         onClick={handleClick}
-        className={cn('bg-import-action hover:bg-import-action-hover', className)}
-        leftIcon={<Icon color="currentColor" width={18} height={18} name="download" />}
+        className={cn(
+          'gap-2 bg-import-action hover:bg-import-action-hover',
+          compactOnMobile && 'max-sm:w-10 max-sm:px-0',
+          className,
+        )}
+        title={compactOnMobile ? 'Import Quizzes' : undefined}
         radius={radius}
       >
-        Import Quizzes
+        <Icon color="currentColor" width={18} height={18} name="download" aria-hidden="true" />
+        <span className={compactOnMobile ? 'max-sm:sr-only' : undefined}>Import Quizzes</span>
       </Button>
     </>
   );

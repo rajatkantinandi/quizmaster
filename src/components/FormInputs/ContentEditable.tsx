@@ -21,7 +21,7 @@ type Props = {
 
 const editorMinHeightClasses = {
   xs: '',
-  sm: 'min-h-[100px]',
+  sm: 'min-h-20 sm:min-h-[100px]',
   md: 'min-h-[150px]',
   lg: 'min-h-[250px]',
   xl: 'min-h-[350px]',
@@ -64,7 +64,7 @@ export default function ContentEditable({
       attributes: {
         class: cn(
           richTextClasses,
-          'block max-h-[400px] overflow-auto bg-input-bg px-[15px] pb-2.5 pt-[50px]',
+          'block max-h-[400px] overflow-auto border border-input bg-input-bg px-2 pb-2 pt-10 dark:border-muted-foreground dark:bg-background sm:px-[15px] sm:pb-2.5 sm:pt-[50px]',
           editorMinHeightClasses[size],
         ),
         role: 'textbox',

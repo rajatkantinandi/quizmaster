@@ -47,6 +47,7 @@ export default function QuestionsListPanel({
   const { showAlert, showModal } = useStore();
   const questions = activeCategory?.questions || [];
   const activeCategoryName = activeCategory?.categoryName || '';
+  const expandButtonLabel = expandedQuestionIndex === 'all' ? 'Collapse' : 'Expand';
 
   const addQuestion = () => {
     if (!activeCategoryName) {
@@ -103,7 +104,7 @@ export default function QuestionsListPanel({
     <Card className="w-full min-w-0 max-w-[1300px] flex-1 bg-[var(--primary-card-bg)] px-3 py-5 text-foreground sm:px-6 lg:h-[calc(100vh-180px)] lg:overflow-auto">
       <div className="mb-[5px] flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-lg font-semibold">{activeCategoryName || 'Unnamed Category'}</h4>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           {rearrangeMode ? (
             <Button
               size="sm"
@@ -116,19 +117,26 @@ export default function QuestionsListPanel({
             <>
               <Button
                 size="sm"
-                className="mr-[5px] h-9 min-w-[180px] rounded-[10px] border border-input bg-background px-4 text-sm text-foreground hover:bg-accent"
+                className="h-9 rounded-[10px] border border-input bg-background px-3 text-sm text-foreground hover:bg-accent lg:mr-[5px] lg:min-w-[180px] lg:px-4"
                 onClick={() => setExpandedQuestionIndex(expandedQuestionIndex === 'all' ? null : 'all')}
-                leftIcon={<Icon name={expandedQuestionIndex === 'all' ? 'minus' : 'plus'} width={14} />}
+                aria-label={`${expandButtonLabel} questions`}
+                leftIcon={<Icon name={expandedQuestionIndex === 'all' ? 'minus' : 'plus'} width={14} aria-hidden="true" />}
               >
-                {expandedQuestionIndex === 'all' ? 'Collapse' : 'Expand'} questions
+                <span>
+                  {expandButtonLabel}
+                  <span className="hidden lg:inline"> questions</span>
+                </span>
               </Button>
               <Button
                 size="sm"
                 color="green"
-                className="h-9 rounded-[10px] px-5 text-sm"
+                className="h-9 rounded-[10px] px-3 text-sm lg:px-5"
                 onClick={handleRearrangeQuestions}
+                aria-label="Rearrange questions"
               >
-                Rearrange Questions
+                <span>
+                  Rearrange<span className="hidden lg:inline"> Questions</span>
+                </span>
               </Button>
             </>
           )}

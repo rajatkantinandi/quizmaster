@@ -36,14 +36,25 @@ export default function ExpandedView({
       : {};
 
   return (
-    <Card className="my-3 border bg-[var(--secondary-card-bg)] p-6 text-foreground shadow-sm">
-      <div className="flex cursor-pointer flex-wrap items-center justify-between gap-2" onClick={() => setExpandedQuestionIndex(null)}>
-        <div className="flex items-center gap-3 flex-wrap">
+    <Card className="my-3 border bg-[var(--secondary-card-bg)] p-5 text-foreground shadow-sm">
+      <div
+        className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center"
+        onClick={() => setExpandedQuestionIndex(null)}
+      >
+        <div className="col-start-1 col-end-3 row-start-1 mr-2 flex min-w-0 flex-wrap items-center gap-3 lg:col-end-2">
           <h4 className="text-lg font-semibold">Question {questionNum}</h4>
           <span className="text-sm">{question.points} points</span>
           {!isValidQuestion && <Badge variant="destructive">Incomplete</Badge>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="col-start-3 row-start-1 justify-self-end max-lg:self-start"
+          aria-label={`Collapse question ${questionNum}`}
+        >
+          <Icon name="caretUp" aria-hidden="true" />
+        </Button>
+        <div className="col-start-1 col-end-4 row-start-2 flex flex-wrap items-center justify-end gap-2 lg:col-start-2 lg:col-end-3 lg:row-start-1 lg:mr-2">
           <Button
             variant="filled"
             color="dark"
@@ -58,11 +69,8 @@ export default function ExpandedView({
           <Button variant="light" color="teal" size="sm" title="Edit" onClick={setActiveQuestion}>
             Edit
           </Button>
-          <Button variant="ghost" size="icon" title="Delete" onClick={deleteQuestion}>
-            <Icon name="trash" width={18} color="var(--destructive-text)" />
-          </Button>
-          <Button variant="ghost" size="icon" aria-label={`Collapse question ${questionNum}`}>
-            <Icon name="caretUp" />
+          <Button variant="ghost" size="icon" className="size-7" title="Delete" onClick={deleteQuestion}>
+            <Icon name="trash" width={18} color="var(--destructive-text)" aria-hidden="true" />
           </Button>
         </div>
       </div>

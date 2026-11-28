@@ -3,8 +3,28 @@ import TeamAvatar from '../../components/TeamAvatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { cn } from '@/lib/utils';
 import { Question as IQuestion } from '../../types';
 import { getPointsColor } from '../../helpers';
+
+export function PointsLegend({ className }: { className: string }) {
+  return (
+    <div
+      className={cn('flex items-center gap-1.5 text-xs lg:gap-2.5 lg:text-base', className)}
+      role="group"
+      aria-label="Question points"
+    >
+      <span className="lg:hidden">Low</span>
+      <span className="hidden lg:inline">Lowest point</span>
+      <div
+        aria-hidden="true"
+        className="h-1.5 w-14 min-w-4 rounded-full bg-[linear-gradient(to_right,var(--points-color-1),var(--points-color-2),var(--points-color-3),var(--points-color-4),var(--points-color-5))] lg:h-[35px] lg:w-[200px] lg:rounded-none"
+      />
+      <span className="lg:hidden">High</span>
+      <span className="hidden lg:inline">Highest point</span>
+    </div>
+  );
+}
 
 export default function QuestionsList({
   categories,
@@ -55,11 +75,7 @@ export default function QuestionsList({
 
   return (
     <>
-      <div className="my-5 flex items-center">
-        <span>Lowest point</span>
-        <div className="mx-[10px] h-[35px] w-[200px] bg-[linear-gradient(to_right,var(--points-color-1),var(--points-color-2),var(--points-color-3),var(--points-color-4),var(--points-color-5))]" />
-        <span>Highest point</span>
-      </div>
+      <PointsLegend className="my-5 hidden lg:flex" />
       <Accordion
         type="multiple"
         defaultValue={categories.map((x) => `${x.categoryId}`)}

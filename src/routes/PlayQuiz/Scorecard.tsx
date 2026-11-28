@@ -5,25 +5,27 @@ import TeamAvatar from '../../components/TeamAvatar';
 import { Team } from '../../types';
 
 export default function Scorecard({ teams, currentTeamId, winnerIdsCsv }) {
+  const hasPlayerLists = teams.some((team: Team) => team.players);
+
   return (
-    <div>
-      <div className="flex justify-between items-center mt-5 pt-5 px-2">
+    <div className="min-w-0">
+      <div className={cn('flex items-center justify-between lg:px-2', hasPlayerLists && 'max-lg:pr-6')}>
         <h4 className="text-lg font-semibold">Team</h4>
         <h4 className="text-lg font-semibold">Score</h4>
       </div>
-      {teams.some((x) => x.players) ? (
+      {hasPlayerLists ? (
         <Accordion type="multiple" className="my-5">
           {teams.map((team) => (
-            <AccordionItem key={team.teamId} value={`${team.teamId}`} className="bg-background">
+            <AccordionItem key={team.teamId} value={`${team.teamId}`} className="bg-background max-lg:-mx-2">
               <AccordionTrigger
-                className={cn('flex items-center px-3', {
+                className={cn('flex items-center px-2 max-lg:min-w-0 max-lg:gap-2 max-lg:rounded-lg lg:px-3', {
                   'flex-nowrap bg-info text-on-solid': team.teamId === currentTeamId,
                 })}
               >
                 <TeamAvatar team={team} />
-                <div className="flex justify-between items-center w-full px-2">
+                <div className="flex w-full items-center justify-between max-lg:min-w-0 max-lg:flex-1 max-lg:gap-2 lg:px-2">
                   <p className="truncate">{team.name}</p>
-                  <div>
+                  <div className="max-lg:whitespace-nowrap">
                     {(team.score || 0).toFixed(2)}
                     {team.teamId && winnerIdsCsv.includes(`${team.teamId}`) && <span title="winner"> 👑</span>}
                   </div>
@@ -45,15 +47,15 @@ export default function Scorecard({ teams, currentTeamId, winnerIdsCsv }) {
         teams.map((t: Team) => (
           <div
             key={t.teamId}
-            className={cn('flex justify-between items-center my-2.5 mx-5 bg-background rounded-lg py-2 px-3', {
+            className={cn('my-2.5 flex items-center justify-between rounded-lg bg-background py-2 max-lg:-mx-2 max-lg:gap-2 max-lg:px-2 lg:mx-5 lg:px-3', {
               'flex-nowrap bg-info text-on-solid': t.teamId === currentTeamId,
             })}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-lg:min-w-0">
               <TeamAvatar team={t} />
               <p className="truncate text-lg">{t.name}</p>
             </div>
-            <div>
+            <div className="max-lg:whitespace-nowrap">
               {t.score.toFixed(2)}
               {t.teamId && winnerIdsCsv.includes(`${t.teamId}`) && <span title="winner"> 👑</span>}
             </div>

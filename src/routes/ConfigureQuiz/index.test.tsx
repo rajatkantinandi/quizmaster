@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useStore } from '../../useStore';
 import ConfigureQuiz from './index';
 
@@ -51,7 +51,7 @@ const exampleQuestion = {
   options: [{ optionId: 1, text: 'Answer', isCorrect: true }],
 };
 
-function openQuiz(category, createOrUpdateQuiz = jest.fn()) {
+function openQuiz(category, createOrUpdateQuiz = jest.fn(), quizId = '1') {
   (useStore as unknown as jest.Mock).mockReturnValue({
     getQuiz: jest.fn().mockResolvedValue({ name: 'Quiz under review', categories: [category].flat() }),
     sendBeaconPost: jest.fn(),
@@ -60,10 +60,26 @@ function openQuiz(category, createOrUpdateQuiz = jest.fn()) {
   });
   render(
     <MemoryRouter>
-      <ConfigureQuiz quizId="1" userName="guest" />
+      <Routes>
+        <Route path="/" element={<ConfigureQuiz quizId={quizId} userName="guest" />} />
+        <Route path="/my-quizzes/guest" element={<h1>My quizzes</h1>} />
+        <Route path="/catalog/guest" element={<h1>Catalog</h1>} />
+      </Routes>
     </MemoryRouter>,
   );
 }
+
+test.each([
+  ['1', 'My quizzes'],
+  ['preview', 'Catalog'],
+])('returns from quiz %s to %s', async (quizId, destination) => {
+  const user = userEvent.setup();
+  openQuiz({ categoryId: 8, categoryName: 'General', questions: [exampleQuestion] }, undefined, quizId);
+
+  await user.click(await screen.findByRole('button', { name: `Back to ${destination}` }));
+
+  expect(screen.getByRole('heading', { name: destination })).toBeVisible();
+});
 
 test('saves a new question once while the write is pending', async () => {
   let finishSave: () => void;

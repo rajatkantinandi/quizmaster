@@ -17,15 +17,19 @@ test('counts down and reports when time is up', () => {
       selectedQuestionId="first"
     />,
   );
+  const progressOutline = screen.getByTestId('timer-progress-outline');
   expect(screen.getByText('0:02')).toBeInTheDocument();
+  expect(progressOutline).toHaveAttribute('stroke-dashoffset', '0');
   act(() => {
     jest.advanceTimersByTime(1000);
   });
   expect(screen.getByText('0:01')).toBeInTheDocument();
+  expect(progressOutline).toHaveAttribute('stroke-dashoffset', '50');
   act(() => {
     jest.advanceTimersByTime(1000);
   });
   expect(screen.getByText('0:00')).toBeInTheDocument();
+  expect(progressOutline).toHaveAttribute('stroke-dashoffset', '100');
   act(() => {
     jest.advanceTimersByTime(1000);
   });

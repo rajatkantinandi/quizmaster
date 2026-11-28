@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Quizzes from '../Quizzes';
 import ConfigureQuiz from '../ConfigureQuiz';
 import CreateQuiz from '../CreateQuiz';
@@ -29,9 +29,11 @@ function AppLayout() {
   const { searchQuiz, quizzes, searchQuery, clearSearch } = useStore();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const searchId = useId();
+  const headerRef = useRef<HTMLElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const canSearch = viewType === 'catalog' || (viewType === 'my-quizzes' && quizzes.length > 0);
+  const hideTabsOnMobile = viewType === 'play-game' || (viewType === 'configure-quiz' && !!id);
   const showDemoVideo = useVideoInModal({
     videoEmbedUrl: 'https://www.youtube.com/embed/2aGqrP1lpFw?autoplay=1',
     videoTitle: 'How to use the app',
@@ -42,6 +44,21 @@ function AppLayout() {
       searchInputRef.current?.focus();
     }
   }, [isMobileSearchOpen]);
+
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const layout = header?.parentElement;
+    if (viewType !== 'play-game' || !header || !layout) return;
+
+    const updateHeaderHeight = () => layout.style.setProperty('--app-header-height', `${header.offsetHeight}px`);
+    updateHeaderHeight();
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      layout.style.removeProperty('--app-header-height');
+    };
+  }, [viewType]);
 
   function getTabsView() {
     switch (viewType) {
@@ -69,8 +86,13 @@ function AppLayout() {
     <>
       <title>{`${capitalizeFirstLetter(viewType).replace('-', ' ')} - Quizmaster`}</title>
       <div className="min-h-screen flex flex-col">
-        <header className="sticky top-0 z-50 w-full border-b bg-background">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 pt-2 xl:min-h-[70px] xl:grid-cols-[auto_auto_minmax(0,1fr)_auto] xl:gap-x-4 xl:px-6 xl:pt-0">
+        <header ref={headerRef} className="sticky top-0 z-50 w-full border-b bg-background">
+          <div
+            className={cn(
+              'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 pt-2 xl:min-h-[70px] xl:grid-cols-[auto_auto_minmax(0,1fr)_auto] xl:gap-x-4 xl:px-6 xl:pt-0',
+              hideTabsOnMobile && 'max-lg:pb-2',
+            )}
+          >
             <Link
               to={`/my-quizzes/${userName}`}
               aria-label="Quizmaster, My quizzes"
@@ -150,7 +172,12 @@ function AppLayout() {
                 }}
               />
             )}
-            <div className="col-span-2 mt-2 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:mt-0 xl:self-end">
+            <div
+              className={cn(
+                'col-span-2 mt-2 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:mt-0 xl:self-end',
+                hideTabsOnMobile && 'max-lg:hidden',
+              )}
+            >
               <HeaderTabs
                 tabs={[
                   { title: 'My quizzes', url: `/my-quizzes/${userName}` },

@@ -77,14 +77,36 @@ export default function Timer({
     return `${minutes}:${seconds}`;
   }
 
+  const remainingPercent = duration > 0 ? Math.min(remainingTime / duration, 1) * 100 : 0;
+
   return (
     <div
       className={cn(
-        'relative flex h-11 items-center gap-1 rounded-md border bg-background pl-2 lg:mx-auto lg:my-2.5 lg:block lg:size-[150px] lg:border-0 lg:bg-transparent lg:pl-0',
-        alert && 'max-lg:border-destructive-text max-lg:text-destructive-text',
-        warning && 'max-lg:border-warning',
+        'relative flex h-11 items-center gap-1 rounded-md bg-background pl-2 lg:mx-auto lg:my-2.5 lg:block lg:size-[150px] lg:bg-transparent lg:pl-0',
+        alert && 'max-lg:text-destructive-text',
       )}
     >
+      <svg
+        className="pointer-events-none absolute inset-px h-[calc(100%-2px)] w-[calc(100%-2px)] overflow-visible fill-none lg:hidden"
+        aria-hidden="true"
+      >
+        <rect width="100%" height="100%" rx="5" strokeWidth="2" className="stroke-border" />
+        <rect
+          data-testid="timer-progress-outline"
+          width="100%"
+          height="100%"
+          rx="5"
+          strokeWidth="2"
+          pathLength="100"
+          strokeDasharray="100 100"
+          strokeDashoffset={100 - remainingPercent}
+          className={cn('motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear', {
+            'stroke-success-text': !alert && !warning,
+            'stroke-[var(--points-text-3)]': warning,
+            'stroke-destructive-text': alert,
+          })}
+        />
+      </svg>
       <svg
         className="hidden [transform:scaleX(-1)] lg:block"
         viewBox="0 0 100 100"

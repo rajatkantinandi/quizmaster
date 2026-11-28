@@ -61,7 +61,7 @@ export default function QuestionPlay({
   }, [selectedOptionIds]);
 
   return (
-    <Card className="my-0 max-h-[calc(90vh-120px)] overflow-auto border border-[var(--qm-card-border)] bg-[var(--secondary-card-bg)] px-3 py-5 shadow-sm sm:px-6">
+    <Card className="my-0 break-words border border-[var(--qm-card-border)] bg-[var(--secondary-card-bg)] px-3 py-5 shadow-sm sm:px-6 [&_pre]:overflow-x-auto">
       <form
         onSubmit={handleSubmit(() => {
           if (selectedChoices) {

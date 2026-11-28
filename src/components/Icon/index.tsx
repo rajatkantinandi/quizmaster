@@ -22,7 +22,7 @@ function Icon({
   name,
   width = 26,
   height = 26,
-  color = 'var(--qm-primary)',
+  color = 'var(--icon-fill, var(--qm-primary))',
   className = '',
   ...rest
 }: IconProps): React.JSX.Element {

@@ -146,7 +146,7 @@ export default function EditorToolbar({ editor }: Props) {
 
   return (
     <>
-      <div className="absolute z-[2] m-px flex w-[calc(100%-4px)] items-stretch overflow-auto bg-[var(--off-white)] p-[5px]">
+      <div className="absolute z-[2] m-px flex w-[calc(100%-2px)] items-stretch overflow-auto bg-[var(--off-white)] p-1 sm:p-[5px]">
         {BUTTONS.map((props) => (
           <EditorButton editor={editor} {...props} key={props.title || props.actionName} />
         ))}
@@ -177,7 +177,7 @@ function EditorButton({ editor, children, commandName, actionName, actionParams,
       onClick={() => (commandName ? (editor.chain().focus()[commandName] as any)(actionParams).run() : onPress?.())}
       disabled={commandName ? !(editor.can().chain().focus() as any)[commandName](actionParams).run() : false}
       className={cn(
-        'ml-0.5 min-w-5 shrink-0 rounded-[5px] border border-[var(--border-gray)] bg-[var(--off-white)] px-[5px] py-0.5 text-primary disabled:bg-[var(--border-gray)] disabled:opacity-60',
+        'ml-0.5 min-w-5 shrink-0 rounded-[5px] border border-[var(--border-gray)] bg-[var(--off-white)] text-primary disabled:bg-[var(--border-gray)] disabled:opacity-60 max-sm:grid max-sm:size-6 max-sm:place-items-center max-sm:text-xs max-sm:[&_svg]:size-3.5 sm:px-[5px] sm:py-0.5',
         actionName &&
           editor.isActive(actionName, actionParams) &&
           'bg-neutral-action text-on-solid [&_svg]:fill-on-solid',

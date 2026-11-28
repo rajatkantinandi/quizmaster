@@ -73,11 +73,11 @@ export default function ActionBar({ quizzes }: Props) {
   }
 
   return (
-    <div className="mb-5 mt-2 flex flex-wrap items-center justify-between gap-4">
+    <div className="mb-5 mt-2 flex items-center justify-between gap-2 sm:flex-wrap sm:gap-4">
       <Select value={sortBy} onValueChange={(val) => setSortBy(val || DEFAULT_SORT_BY)}>
-        <SelectTrigger aria-label="Sort my quizzes" className="max-w-[190px]">
-          <div className="flex items-center gap-2">
-            <Icon width="16" name="sort" />
+        <SelectTrigger aria-label="Sort my quizzes" className="min-w-0 max-w-[190px] gap-2 [&>svg]:shrink-0">
+          <div className="flex min-w-0 items-center gap-2 [&>span]:truncate">
+            <Icon width="16" name="sort" className="shrink-0" aria-hidden="true" />
             <SelectValue placeholder="Sort by" />
           </div>
         </SelectTrigger>
@@ -87,14 +87,16 @@ export default function ActionBar({ quizzes }: Props) {
           <SelectItem value="name">Name</SelectItem>
         </SelectContent>
       </Select>
-      <div className="flex items-center gap-4">
-        <ImportQuizzesButton />
+      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <ImportQuizzesButton compactOnMobile />
         <Button
           onClick={handleDeleteQuizzes}
           color="red"
           title="Delete Quizzes"
-          leftIcon={<Icon color="currentColor" width="16" name="trash" />}>
-          Delete Quizzes
+          className="gap-2 max-sm:w-10 max-sm:px-0"
+        >
+          <Icon color="currentColor" width={18} height={18} name="trash" aria-hidden="true" />
+          <span className="max-sm:sr-only">Delete Quizzes</span>
         </Button>
       </div>
     </div>

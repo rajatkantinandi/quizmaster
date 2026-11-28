@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useStore } from '../useStore';
@@ -68,6 +68,7 @@ function makeGame(questionCount: number, overrides: Partial<GameInfo> = {}): Gam
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
   (useStore as unknown as jest.Mock).mockReturnValue({
     getQuiz,
     getGameData,
@@ -80,6 +81,8 @@ beforeEach(() => {
   addGame.mockResolvedValue({ gameId: 1 });
   updateGame.mockResolvedValue(undefined);
 });
+
+afterEach(() => jest.restoreAllMocks());
 
 function renderConfiguration() {
   render(
@@ -98,6 +101,7 @@ function renderGame() {
       <Routes>
         <Route path="/" element={<PlayQuiz gameId="1" userName="guest" />} />
         <Route path="/configure-game/guest/1" element={<div>Game configuration</div>} />
+        <Route path="/my-quizzes/guest" element={<h1>My quizzes</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -173,6 +177,48 @@ test('offers configuration instead of declaring a draw for an existing undersize
   expect(updateGame).not.toHaveBeenCalled();
   await user.click(screen.getByRole('button', { name: 'Configure a new game' }));
   expect(await screen.findByText('Game configuration')).toBeInTheDocument();
+});
+
+test('returns to the top when a question is opened from its category', async () => {
+  const user = userEvent.setup();
+  getGameData.mockResolvedValue(makeGame(6));
+  renderGame();
+
+  const questionButton = await screen.findByRole('button', { name: /^Question 6\b/ });
+  expect(window.scrollTo).not.toHaveBeenCalled();
+  await user.click(questionButton);
+
+  expect(screen.getByText('Question text 6')).toBeInTheDocument();
+  expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
+});
+
+test('returns to My quizzes while playing', async () => {
+  const user = userEvent.setup();
+  getGameData.mockResolvedValue(makeGame(3));
+  renderGame();
+
+  await user.click(await screen.findByRole('button', { name: 'Back to My quizzes' }));
+
+  expect(screen.getByRole('heading', { name: 'My quizzes' })).toBeVisible();
+});
+
+test('opens the mobile scoreboard with the latest scores and returns focus when it closes', async () => {
+  const user = userEvent.setup();
+  getGameData.mockResolvedValue(makeGame(3));
+  renderGame();
+
+  const scoresButton = await screen.findByRole('button', { name: 'Scores' });
+  await answerQuestion(user, 1);
+  await user.click(scoresButton);
+
+  const scores = within(screen.getByRole('dialog', { name: 'Scores' }));
+  expect(scores.getByText('Team 1')).toBeInTheDocument();
+  expect(scores.getByText('100.00')).toBeInTheDocument();
+  expect(scores.getAllByText('0.00')).toHaveLength(2);
+
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog', { name: 'Scores' })).not.toBeInTheDocument();
+  expect(scoresButton).toHaveFocus();
 });
 
 test.each([3, 4, 6, 7])(

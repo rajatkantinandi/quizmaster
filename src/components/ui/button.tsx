@@ -9,7 +9,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         filled: 'border-transparent bg-primary-action text-on-solid hover:bg-primary-hover',
-        default: 'border-transparent bg-default-button text-on-light hover:bg-default-button-hover',
+        default:
+          'border-transparent bg-default-button text-on-light hover:bg-default-button-hover [--icon-fill:currentColor] [&_svg]:text-black',
         outline: 'bg-transparent text-primary border-primary hover:bg-primary/10',
         light: 'border-transparent bg-transparent text-primary hover:bg-primary/10',
         subtle: 'border-transparent bg-transparent text-primary p-1 hover:bg-transparent',
