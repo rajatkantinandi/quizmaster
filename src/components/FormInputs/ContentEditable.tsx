@@ -1,4 +1,3 @@
-import React from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -79,16 +78,10 @@ export default function ContentEditable({
       onChange(editor.getHTML());
     },
   });
-  const [isFocussed, setIsFocussed] = React.useState(false);
-
   return (
-    <div
-      className={cn('flex-1 relative', className)}
-      onFocus={() => setIsFocussed(true)}
-      onBlur={() => setIsFocussed(false)}
-    >
+    <div className={cn('relative min-w-0 flex-1', className)}>
       <div id={`${id}-label`}>{label}</div>
-      {!!editor && <EditorToolbar editor={editor} isFocussed={isFocussed} />}
+      {!!editor && <EditorToolbar editor={editor} />}
       <EditorContent editor={editor} />
     </div>
   );

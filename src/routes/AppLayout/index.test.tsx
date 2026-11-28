@@ -8,7 +8,7 @@ jest.mock('../../useStore', () => ({ useStore: jest.fn() }));
 jest.mock('../../helpers/authHelper', () => ({ isValidUser: true }));
 jest.mock('../../helpers/track', () => ({ track: jest.fn() }));
 jest.mock('@/components/providers/theme-provider', () => ({
-  useTheme: () => ({ theme: 'light', toggleTheme: jest.fn() }),
+  useTheme: () => ({ theme: 'light', canToggleTheme: false, toggleTheme: jest.fn() }),
 }));
 jest.mock('../Quizzes', () => () => null);
 jest.mock('../ConfigureQuiz', () => () => null);
@@ -17,7 +17,7 @@ jest.mock('../ConfigureGame', () => () => null);
 jest.mock('../PlayQuiz', () => () => null);
 jest.mock('../Catalog', () => () => null);
 
-test('opens quiz search, focuses the field, and returns focus on Escape', async () => {
+test('opens mobile quiz search and returns focus on Escape', async () => {
   const user = userEvent.setup();
   const searchQuiz = jest.fn();
   (useStore as unknown as jest.Mock).mockReturnValue({ quizzes: [], searchQuery: '', searchQuiz });
@@ -29,6 +29,7 @@ test('opens quiz search, focuses the field, and returns focus on Escape', async 
     </MemoryRouter>,
   );
 
+  expect(screen.queryByRole('button', { name: 'Use dark theme' })).not.toBeInTheDocument();
   const searchButton = screen.getByRole('button', { name: 'Show quiz search' });
   expect(searchButton).toHaveAttribute('aria-expanded', 'false');
   await user.click(searchButton);

@@ -36,13 +36,12 @@ export default function WithOptions({
     <>
       <div
         className={cn(
-          'grid items-start gap-x-4 gap-y-2',
+          'grid items-start gap-x-3 gap-y-2',
           isAttempted ? 'grid-cols-[auto_auto_minmax(0,1fr)]' : 'grid-cols-[auto_minmax(0,1fr)]',
         )}
       >
         {isAttempted && <h6 className="mb-3 mt-4 text-base font-semibold">ANSWER</h6>}
-        <h6 className="mb-3 mt-4 text-base font-semibold">{isAttempted ? 'ME' : 'OPTIONS'}</h6>
-        <span />
+        <h6 className="col-span-2 mb-3 mt-4 text-base font-semibold">{isAttempted ? 'ME' : 'OPTIONS'}</h6>
         {options.map((option, index) => (
           <React.Fragment key={option.optionId}>
             {isAttempted && (
@@ -59,6 +58,7 @@ export default function WithOptions({
             )}
             <Checkbox
               id={`option-${option.optionId}`}
+              aria-labelledby={`option-label-${option.optionId}`}
               checked={selectedChoices?.includes(option.optionId) ?? false}
               onCheckedChange={(checked) => {
                 setSelectedChoices(
@@ -68,9 +68,9 @@ export default function WithOptions({
                 );
               }}
               disabled={isAttempted || !isTimerRunning}
-              className={cn('my-0.5', getChoiceClass(option))}
+              className={cn('my-0.5', isAttempted && 'disabled:opacity-100', getChoiceClass(option))}
             />
-            <label htmlFor={`option-${option.optionId}`} className="cursor-pointer">
+            <label id={`option-label-${option.optionId}`} htmlFor={`option-${option.optionId}`} className="cursor-pointer">
               <SanitizedHtml>{option.text}</SanitizedHtml>
             </label>
           </React.Fragment>

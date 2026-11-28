@@ -23,7 +23,7 @@ export default function ConfigureQuiz({ userName = 'guest' }) {
   return (
     <>
       <div className="grid grid-cols-12 items-center pt-5">
-        <div className="col-span-4 col-start-5 pt-5 mt-5">
+        <div className="col-span-12 mt-5 pt-5 md:col-span-6 md:col-start-4 xl:col-span-4 xl:col-start-5">
           <AddOrUpdateQuizName handleFormSubmit={handleAddQuizName} />
         </div>
       </div>

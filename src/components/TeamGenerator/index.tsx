@@ -137,7 +137,7 @@ export default function TeamGenerator({ createTeams, ...rest }: Props) {
           control={control}
           onChange={resetGeneratedTeams}
         />
-        <div className="flex justify-between items-center my-6 py-2">
+        <div className="my-6 flex flex-wrap items-center justify-between gap-2 py-2">
           <div className="flex items-center gap-2 mb-4">
             <label htmlFor="teamCount" className="font-bold">
               Number of teams
@@ -158,7 +158,7 @@ export default function TeamGenerator({ createTeams, ...rest }: Props) {
               onChange={resetGeneratedTeams}
             />
           </div>
-          <Button className="mb-4" type="submit" variant="default" leftIcon={<Icon name="team" width={20} />}>
+          <Button className="mb-4" type="submit" variant="default" disabled={isEditingTeams} leftIcon={<Icon name="team" width={20} />}>
             Generate team
           </Button>
         </div>
@@ -168,6 +168,7 @@ export default function TeamGenerator({ createTeams, ...rest }: Props) {
           <div className="flex items-center gap-2 mb-4">
             <Checkbox
               id="edit-teams"
+              aria-label="Edit team names"
               checked={isEditingTeams}
               onCheckedChange={() => setIsEditingTeams(!isEditingTeams)}
             />

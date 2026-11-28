@@ -75,7 +75,7 @@ export default function ActionBar({ quizzes }: Props) {
   return (
     <div className="mb-5 mt-2 flex flex-wrap items-center justify-between gap-4">
       <Select value={sortBy} onValueChange={(val) => setSortBy(val || DEFAULT_SORT_BY)}>
-        <SelectTrigger className="max-w-[190px]">
+        <SelectTrigger aria-label="Sort my quizzes" className="max-w-[190px]">
           <div className="flex items-center gap-2">
             <Icon width="16" name="sort" />
             <SelectValue placeholder="Sort by" />

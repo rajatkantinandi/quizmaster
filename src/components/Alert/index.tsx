@@ -1,26 +1,20 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Alert as ShadcnAlert, AlertTitle } from '@/components/ui/alert';
 import { useStore } from '../../useStore';
 
 function Alert() {
   const { showAlert, alert } = useStore();
-  const { message, type = 'info', autoClose = true, callback } = alert || {};
-
-  const handleClose = useCallback(() => {
-    showAlert(null);
-    if (callback) {
-      callback();
-    }
-  }, [callback, showAlert]);
+  const { message, type = 'info' } = alert || {};
 
   useEffect(() => {
-    if (autoClose) {
+    if (alert && alert.autoClose !== false) {
       const timer = setTimeout(() => {
-        handleClose();
+        showAlert(null);
+        alert.callback?.();
       }, 4000);
       return () => clearTimeout(timer);
     }
-  }, [autoClose, handleClose]);
+  }, [alert, showAlert]);
 
   function getAlertClass() {
     switch (type) {
@@ -38,13 +32,13 @@ function Alert() {
   if (!message) return null;
 
   return (
-    <div className="fixed top-0 z-[500] w-full px-[30%] py-2.5">
+    <div className="fixed inset-x-0 top-0 z-[500] mx-auto w-full max-w-xl px-3 py-2.5">
       <ShadcnAlert className={`shadow-lg ${getAlertClass()}`}>
         <AlertTitle className="pr-8 font-bold">{message}</AlertTitle>
         <button
           aria-label="Close alert"
           className="absolute right-3 top-3 text-2xl leading-none text-current opacity-90 transition-opacity hover:opacity-100"
-          onClick={handleClose}
+          onClick={() => showAlert(null)}
           type="button">
           ×
         </button>

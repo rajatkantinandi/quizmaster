@@ -100,10 +100,10 @@ export default function QuestionsListPanel({
   }
 
   return (
-    <Card className="h-[calc(100vh-180px)] w-full max-w-[1300px] flex-1 overflow-x-hidden overflow-y-scroll bg-[var(--primary-card-bg)] px-6 py-5 text-foreground">
-      <div className="mb-[5px] flex items-center justify-between">
+    <Card className="w-full min-w-0 max-w-[1300px] flex-1 bg-[var(--primary-card-bg)] px-3 py-5 text-foreground sm:px-6 lg:h-[calc(100vh-180px)] lg:overflow-auto">
+      <div className="mb-[5px] flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-lg font-semibold">{activeCategoryName || 'Unnamed Category'}</h4>
-        <div className="flex items-center">
+        <div className="flex flex-wrap items-center gap-2">
           {rearrangeMode ? (
             <Button
               size="sm"

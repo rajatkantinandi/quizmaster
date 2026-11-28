@@ -91,6 +91,7 @@ export interface ModalState {
   okText?: string;
   okCallback?: Function;
   className?: string;
+  bodyClassName?: string;
   cancelText?: string;
   cancelCallback?: Function;
   size?: 'mini' | 'tiny' | 'small' | 'large' | '70%' | '100%' | 'xl' | number;

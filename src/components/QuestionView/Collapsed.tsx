@@ -29,42 +29,42 @@ export default function CollapsedView({
 
   return (
     <Card
-      className="my-3 cursor-pointer border bg-[var(--secondary-card-bg)] p-5 text-foreground shadow-sm [transform:scaleY(1.5)] opacity-0 [transform-origin:50%_0%] animate-[slidedown_0.2s_forwards_ease-in]"
+      className="my-3 cursor-pointer border bg-[var(--secondary-card-bg)] p-5 text-foreground shadow-sm"
       onClick={() => setExpandedQuestionIndex(questionNum - 1)}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex">
-            {questionNum}.{' '}
+      <div className="flex flex-wrap items-center justify-between gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap">
+          <div className="flex min-w-0">
+            <span className="shrink-0">{questionNum}.</span>
             {question.text ? (
-              <SanitizedHtml className="ml-2 [display:-webkit-box] overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:1]">
+              <SanitizedHtml className="ml-2 min-w-0 overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:1]">
                 {question.text}
               </SanitizedHtml>
             ) : (
-              <span className="italic text-sm ml-2">(No question text)</span>
+              <span className="ml-2 text-sm italic">(No question text)</span>
             )}
           </div>
-          {!isValidQuestion && <Badge variant="destructive">Incomplete</Badge>}
+          {!isValidQuestion && <Badge variant="destructive" className="shrink-0">Incomplete</Badge>}
         </div>
         {rearrangeMode ? (
-          <Button variant="ghost" size="icon" className="questionHandle">
-            <Icon name="drag" />
+          <Button variant="ghost" size="icon" aria-label={`Drag question ${questionNum}`} className="questionHandle">
+            <Icon name="drag" className="text-black dark:text-white" aria-hidden="true" />
           </Button>
         ) : (
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap">
             <Button variant="light" color="teal" size="sm" title="Edit" onClick={setActiveQuestion}>
               Edit
             </Button>
             <Button variant="ghost" size="icon" title="Delete" onClick={deleteQuestion}>
               <Icon name="trash" width={18} color="var(--destructive-text)" />
             </Button>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" aria-label={`Expand question ${questionNum}`}>
               <Icon name="caretDown" />
             </Button>
           </div>
         )}
       </div>
-      <ul className="ml-10 flex list-disc text-base">
+      <ul className="ml-6 flex flex-wrap list-disc text-base">
         <li className="mr-6">{question.points} points</li>
         <li>{isWithoutOptions ? 'Without options' : 'With Options'}</li>
       </ul>

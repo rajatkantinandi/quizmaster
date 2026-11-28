@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
 import { useStore } from '../../useStore';
 import { ModalState } from '../../stores/appStore';
 
@@ -20,6 +21,7 @@ function Modal({ modalProps }: ModalProps) {
     okText = 'OK',
     cancelText = 'Cancel',
     className = '',
+    bodyClassName,
     okCallback,
     cancelCallback,
     size = 'large',
@@ -73,7 +75,7 @@ function Modal({ modalProps }: ModalProps) {
         <DialogHeader className={title ? undefined : 'sr-only'}>
           <DialogTitle className="text-lg font-bold">{title || 'Quizmaster'}</DialogTitle>
         </DialogHeader>
-        <div className="max-h-[calc(100vh-250px)] overflow-auto pr-5">
+        <div className={cn('max-h-[calc(100vh-250px)] overflow-auto pr-5', bodyClassName)}>
           {body}
           {!!doNotShowAgainKey && (
             <div className="mt-6 flex items-center gap-2">

@@ -24,7 +24,7 @@ import { useTheme } from '@/components/providers/theme-provider';
 import { cn } from '@/lib/utils';
 
 function AppLayout() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, canToggleTheme, toggleTheme } = useTheme();
   const { userName, viewType, id } = useParams();
   const { searchQuiz, quizzes, searchQuery, clearSearch } = useStore();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -93,15 +93,17 @@ function AppLayout() {
                   <Search className="size-5" aria-hidden="true" />
                 </Button>
               )}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
-                title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
-              >
-                {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
-              </Button>
+              {canToggleTheme && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleTheme}
+                  aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+                  title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+                >
+                  {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
+                </Button>
+              )}
               {(quizzes.length > 0 || viewType !== 'my-quizzes') && (
                 <Button className="size-10 p-0 xl:w-auto xl:gap-2 xl:px-4" onClick={showDemoVideo} title="Watch demo">
                   <Icon color="currentColor" name="playCircle" aria-hidden="true" width={20} />
@@ -133,6 +135,7 @@ function AppLayout() {
                 onChange={(ev) => searchQuiz(ev.target.value)}
                 onKeyDown={(ev) => {
                   if (ev.key === 'Escape' && isMobileSearchOpen) {
+                    ev.preventDefault();
                     setIsMobileSearchOpen(false);
                     searchButtonRef.current?.focus();
                   }

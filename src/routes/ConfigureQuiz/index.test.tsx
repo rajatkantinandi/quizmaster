@@ -1,0 +1,141 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { useStore } from '../../useStore';
+import ConfigureQuiz from './index';
+
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+jest.mock('../../useStore', () => ({
+  useStore: Object.assign(jest.fn(), { use: { modal: () => null, showModal: () => jest.fn() } }),
+}));
+jest.mock('../../helpers/track', () => ({ track: jest.fn() }));
+jest.mock('./QuestionsListPanel', () => ({ onAddQuestion, onEditQuestion, handleMoveQuestions, activeCategory }) => (
+  <>
+    <button type="button" onClick={onAddQuestion}>
+      Add question
+    </button>
+    <button type="button" onClick={() => onEditQuestion(0)}>
+      Edit question
+    </button>
+    <button type="button" onClick={() => handleMoveQuestions(activeCategory.questions[0].questionId)}>
+      Move question
+    </button>
+    <span>{activeCategory?.questions.length} questions in category</span>
+  </>
+));
+jest.mock('../../components/QuestionEdit', () => ({ question, saveQuestion, ref }) => (
+  <form
+    ref={ref}
+    onSubmit={(event) => {
+      event.preventDefault();
+      saveQuestion({
+        ...question,
+        text: 'Valid question',
+        options: [{ optionId: 1, text: 'Answer', isCorrect: true }],
+      });
+    }}
+  >
+    <span>Question editor</span>
+  </form>
+));
+
+const exampleQuestion = {
+  questionId: 6,
+  points: 100,
+  text: 'Valid question',
+  options: [{ optionId: 1, text: 'Answer', isCorrect: true }],
+};
+
+function openQuiz(category, createOrUpdateQuiz = jest.fn()) {
+  (useStore as unknown as jest.Mock).mockReturnValue({
+    getQuiz: jest.fn().mockResolvedValue({ name: 'Quiz under review', categories: [category].flat() }),
+    sendBeaconPost: jest.fn(),
+    createOrUpdateQuiz,
+    showAlert: jest.fn(),
+  });
+  render(
+    <MemoryRouter>
+      <ConfigureQuiz quizId="1" userName="guest" />
+    </MemoryRouter>,
+  );
+}
+
+test('saves a new question once while the write is pending', async () => {
+  let finishSave: () => void;
+  const persist = jest.fn().mockReturnValue(
+    new Promise<void>((resolve) => {
+      finishSave = resolve;
+    }),
+  );
+  openQuiz({ categoryId: 8, categoryName: 'General', questions: [] }, persist);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: 'Add question' }));
+  const save = await screen.findByRole('button', { name: 'Save' });
+  await user.click(save);
+  expect(save).toBeDisabled();
+  await user.click(save);
+  expect(persist).toHaveBeenCalledTimes(1);
+
+  await act(async () => finishSave());
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByText('1 questions in category')).toBeVisible();
+});
+
+test.each([undefined, 0])('opens and saves existing questions for category id %s', async (categoryId) => {
+  const persist = jest.fn();
+  openQuiz({ categoryId, categoryName: 'Older category', questions: [exampleQuestion] }, persist);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: 'Edit question' }));
+  expect(screen.getByText('Question editor')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(persist).toHaveBeenCalledWith(
+    expect.objectContaining({
+      categories: [
+        expect.objectContaining({
+          categoryId: 0,
+          questions: [expect.objectContaining({ questionId: 6, categoryId: 0 })],
+        }),
+      ],
+    }),
+  );
+});
+
+test('blocks completion when a question has fractional points', async () => {
+  const persist = jest.fn();
+  openQuiz({ categoryId: 8, categoryName: 'General', questions: [{ ...exampleQuestion, points: 0.5 }] }, persist);
+  const user = userEvent.setup();
+  await screen.findByText('Question editor');
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await user.click(screen.getByRole('button', { name: 'Complete quiz' }));
+  expect(persist).not.toHaveBeenCalled();
+});
+
+test('moves only the selected question and saves both categories together', async () => {
+  const persist = jest.fn();
+  const remainingQuestion = { ...exampleQuestion, questionId: 7, categoryId: 8 };
+  openQuiz(
+    [
+      { categoryId: 8, categoryName: 'Source', questions: [{ ...exampleQuestion, categoryId: 8 }, remainingQuestion] },
+      { categoryId: 0, categoryName: 'Destination', questions: [] },
+    ],
+    persist,
+  );
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: 'Move question' }));
+  await user.click(screen.getByRole('button', { name: 'Move' }));
+  expect(persist).toHaveBeenCalledTimes(1);
+  expect(persist).toHaveBeenCalledWith(
+    expect.objectContaining({
+      categories: [
+        expect.objectContaining({ categoryId: 8, questions: [remainingQuestion] }),
+        expect.objectContaining({ categoryId: 0, questions: [{ ...exampleQuestion, categoryId: 0 }] }),
+      ],
+    }),
+  );
+});

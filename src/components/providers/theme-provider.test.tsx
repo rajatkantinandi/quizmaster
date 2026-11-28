@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider, useTheme } from './theme-provider';
 
@@ -16,10 +16,26 @@ function renderTheme() {
   );
 }
 
+function setMediaPreferences({ isDesktop = true, prefersDark = true } = {}) {
+  const mediaQuery = (media: string, matches: boolean) =>
+    Object.assign(new EventTarget(), { media, matches, onchange: null, addListener: jest.fn(), removeListener: jest.fn() });
+  const desktop = mediaQuery('(min-width: 768px)', isDesktop);
+  const systemDark = mediaQuery('(prefers-color-scheme: dark)', prefersDark);
+  window.matchMedia = jest.fn((query) => (query === desktop.media ? desktop : systemDark));
+  return { desktop, systemDark };
+}
+
+function changeMediaPreference(query: EventTarget & { matches: boolean }, matches: boolean) {
+  act(() => {
+    query.matches = matches;
+    query.dispatchEvent(new Event('change'));
+  });
+}
+
 beforeEach(() => {
   localStorage.clear();
   document.documentElement.className = '';
-  window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+  setMediaPreferences();
 });
 
 test('uses the system dark preference without a saved choice', () => {
@@ -39,6 +55,39 @@ test('keeps an explicit light choice when the system prefers dark', () => {
 test('ignores an invalid saved theme', () => {
   localStorage.setItem('theme', 'invalid');
   renderTheme();
+  expect(document.documentElement).toHaveClass('dark');
+});
+
+test('follows live system changes on a phone with a saved desktop theme', () => {
+  const { desktop, systemDark } = setMediaPreferences({ isDesktop: false });
+  localStorage.setItem('theme', 'light');
+  renderTheme();
+
+  expect(document.documentElement).toHaveClass('dark');
+
+  changeMediaPreference(systemDark, false);
+  expect(document.documentElement).toHaveClass('light');
+  expect(document.documentElement.style.colorScheme).toBe('light');
+
+  changeMediaPreference(systemDark, true);
+  expect(document.documentElement).toHaveClass('dark');
+
+  changeMediaPreference(desktop, true);
+  expect(document.documentElement).toHaveClass('light');
+});
+
+test('follows system changes on desktop until the user chooses a theme', async () => {
+  const { systemDark } = setMediaPreferences();
+  const user = userEvent.setup();
+  renderTheme();
+
+  changeMediaPreference(systemDark, false);
+  expect(document.documentElement).toHaveClass('light');
+  await user.click(screen.getByRole('button', { name: 'Use dark theme' }));
+  expect(document.documentElement).toHaveClass('dark');
+
+  changeMediaPreference(systemDark, true);
+  changeMediaPreference(systemDark, false);
   expect(document.documentElement).toHaveClass('dark');
 });
 

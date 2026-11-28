@@ -21,10 +21,28 @@ import { getEmptyCategory, getEmptyQuestion } from '@/helpers';
 import Modal from '../../components/Modal';
 import QuestionEdit from '../../components/QuestionEdit';
 import { Category, Question } from '../../types';
+import { hasValidQuestionPoints } from '../../helpers/quizViewHelper';
 
 export type ConfigureQuizFormValues = {
   categories: Category[];
 };
+
+function restoreCategoryIds(categories: Category[]) {
+  const usedIds = new Set(categories.map(({ categoryId }) => String(categoryId)));
+  let nextId = 0;
+
+  return categories.map((category) => {
+    if (category.categoryId != null) return category;
+
+    while (usedIds.has(String(nextId))) nextId += 1;
+    const categoryId = nextId++;
+    return {
+      ...category,
+      categoryId,
+      questions: category.questions.map((question) => ({ ...question, categoryId })),
+    };
+  });
+}
 
 export default function ConfigureQuiz({
   quizId,
@@ -55,7 +73,6 @@ export default function ConfigureQuiz({
     showModal,
     updateQuizName,
     updatePreviewQuiz,
-    updateQuestionCategory,
     saveCatalogQuizForPreview,
   } = useStore();
   const navigate = useNavigate();
@@ -78,6 +95,8 @@ export default function ConfigureQuiz({
   const activeCategory = categories[activeCategoryIndex];
   const activeQuestions = activeCategory?.questions || [];
   const questionEditRef = useRef<HTMLFormElement>(null);
+  const questionSavePending = useRef(false);
+  const [isSavingQuestion, setIsSavingQuestion] = useState(false);
   const categoriesRef = useRef<Category[]>([]);
   const quizNameRef = useRef('');
   const isDraftRef = useRef(true);
@@ -107,8 +126,9 @@ export default function ConfigureQuiz({
 
       setQuizName(quiz.name);
       isDraftRef.current = !!quiz.isDraft;
+      const loadedCategories = restoreCategoryIds(quiz.categories);
       let activeQuestionIndex: number | null = null;
-      const activeCategoryIndex = quiz.categories.findIndex((category) => {
+      const activeCategoryIndex = loadedCategories.findIndex((category) => {
         const idx = category.questions.findIndex((question) => !isValidQuestion(question));
         activeQuestionIndex = idx >= 0 ? idx : null;
 
@@ -118,9 +138,9 @@ export default function ConfigureQuiz({
       const index = Math.max(activeCategoryIndex, 0);
       setActiveCategoryIndex(index);
       setActiveQuestionIndex(activeQuestionIndex);
-      setValue('categories', quiz.categories);
+      setValue('categories', loadedCategories);
       setIsLoading(false);
-      categoriesRef.current = quiz.categories;
+      categoriesRef.current = loadedCategories;
       quizNameRef.current = quiz.name;
       hasLoadedQuizRef.current = true;
     })();
@@ -254,7 +274,7 @@ export default function ConfigureQuiz({
 
     return (
       !!text &&
-      Number(points) > 0 &&
+      hasValidQuestionPoints(points) &&
       options.length > 0 &&
       options.some((option) => option.isCorrect) &&
       !options.some((option) => !option.text)
@@ -296,22 +316,6 @@ export default function ConfigureQuiz({
     setQuizName(data.name);
   }
 
-  const updateQuizData = (updatedQuestions?: Question[]) => {
-    const updatedCategories = updatedQuestions
-      ? categories.map((category, idx) =>
-          idx === activeCategoryIndex ? { ...category, questions: updatedQuestions } : category,
-        )
-      : categories;
-
-    return createOrUpdateQuiz({
-      categories: updatedCategories,
-      quizId,
-      name: quizName,
-      isDraft: isDraftRef.current,
-      isPreview,
-    });
-  };
-
   const openAddQuestionModal = () => {
     setActiveQuestionIndex(activeQuestions.length);
     setExpandedQuestionIndex(null);
@@ -324,36 +328,48 @@ export default function ConfigureQuiz({
   };
 
   const closeQuestionModal = () => {
+    if (questionSavePending.current) return;
     setIsAddingQuestion(false);
     setActiveQuestionIndex(null);
   };
 
+  function saveQuizCategories(categoriesToSave: Category[]) {
+    return createOrUpdateQuiz({
+      categories: categoriesToSave,
+      quizId,
+      name: quizName,
+      isDraft: isDraftRef.current,
+      isPreview,
+    });
+  }
+
   async function handleSaveQuestion(question: Question) {
-    if (!activeCategory) {
+    if (!activeCategory || activeQuestionIndex === null || questionSavePending.current) {
       return;
     }
 
-    const savedQuestionIndex = isAddingQuestion ? activeQuestions.length : activeQuestionIndex;
-    const updatedQuestions = isAddingQuestion
-      ? [...activeQuestions, question]
-      : activeQuestions.map((item, idx) => (idx === activeQuestionIndex ? question : item));
-
-    update(activeCategoryIndex, {
+    const questions = [...activeQuestions];
+    questions[activeQuestionIndex] = { ...question, categoryId: activeCategory.categoryId };
+    const updatedCategory = {
       ...activeCategory,
-      questions: updatedQuestions,
-    });
+      questions,
+    };
+    questionSavePending.current = true;
+    setIsSavingQuestion(true);
 
-    await updateQuizData(updatedQuestions);
-    closeQuestionModal();
-
-    if (savedQuestionIndex !== null) {
-      setExpandedQuestionIndex(savedQuestionIndex);
+    try {
+      await saveQuizCategories(categories.map((category, index) => (index === activeCategoryIndex ? updatedCategory : category)));
+      update(activeCategoryIndex, updatedCategory);
+      setExpandedQuestionIndex(activeQuestionIndex);
+      setIsAddingQuestion(false);
+      setActiveQuestionIndex(null);
+      showAlert({ message: 'Question has been saved successfully.', type: 'success' });
+    } catch {
+      showAlert({ message: 'Could not save the question. Please try again.', type: 'error' });
+    } finally {
+      questionSavePending.current = false;
+      setIsSavingQuestion(false);
     }
-
-    showAlert({
-      message: 'Question has been saved successfully.',
-      type: 'success',
-    });
   }
 
   function openMoveQuestionModal(questionId: Question['questionId']): void {
@@ -370,36 +386,40 @@ export default function ConfigureQuiz({
     }
   }
 
-  function handleMoveQuestions(categoryIndex: number) {
-    if (!isPreview) {
-      updateQuestionCategory({ categoryIndex, questionId: moveQuestionModalState.questionId }, parseInt(quizId));
-    }
+  function closeMoveQuestionModal() {
+    if (!questionSavePending.current) setMoveQuestionModalState({ show: false, questionId: null });
+  }
 
-    let movingQuestion: Question | undefined;
-    let movingFromCategoryIndex = 0;
-    for (const category of categories) {
-      movingQuestion = category.questions.find((question) => question.questionId === moveQuestionModalState.questionId);
+  async function handleMoveQuestions(destinationIndex: number) {
+    const source = activeCategory;
+    const destination = categories[destinationIndex];
+    if (!source || !destination || destinationIndex === activeCategoryIndex || questionSavePending.current) return;
 
-      if (movingQuestion) {
-        break;
-      } else {
-        movingFromCategoryIndex++;
-      }
-    }
+    const questionIndex = source.questions.findIndex(({ questionId }) => questionId === moveQuestionModalState.questionId);
+    if (questionIndex < 0) return;
 
-    if (movingQuestion) {
-      update(categoryIndex, {
-        ...categories[categoryIndex],
-        questions: [...categories[categoryIndex].questions, movingQuestion],
-      });
-      update(movingFromCategoryIndex, {
-        ...categories[movingFromCategoryIndex],
-        questions: categories[movingFromCategoryIndex].questions.filter(
-          (x) => x.questionId !== moveQuestionModalState.questionId,
-        ),
-      });
+    const sourceQuestions = [...source.questions];
+    const [question] = sourceQuestions.splice(questionIndex, 1);
+    const updatedCategories = [...categories];
+    updatedCategories[activeCategoryIndex] = { ...source, questions: sourceQuestions };
+    updatedCategories[destinationIndex] = {
+      ...destination,
+      questions: [...destination.questions, { ...question, categoryId: destination.categoryId }],
+    };
+
+    questionSavePending.current = true;
+    setIsSavingQuestion(true);
+    try {
+      await saveQuizCategories(updatedCategories);
+      setValue('categories', updatedCategories);
+      setExpandedQuestionIndex(null);
+      setMoveQuestionModalState({ show: false, questionId: null });
+    } catch {
+      showAlert({ message: 'Could not move the question. Please try again.', type: 'error' });
+    } finally {
+      questionSavePending.current = false;
+      setIsSavingQuestion(false);
     }
-    setMoveQuestionModalState({ show: false, questionId: null });
   }
 
   if (isLoading) {
@@ -409,11 +429,11 @@ export default function ConfigureQuiz({
   return (
     <>
       <form onSubmit={handleSubmit(onFormSubmit)}>
-        <div className="flex w-full flex-row items-start">
-          <div className="max-w-[470px] flex-1">
+        <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+          <div className="w-full lg:max-w-[470px] lg:flex-1">
             <div className="flex items-center pb-2.5 mb-5">
               <h2 className="text-2xl font-bold">{quizName}</h2>
-              <Button size="icon" variant="ghost" className="ml-2" onClick={changeQuizName}>
+              <Button size="icon" variant="ghost" aria-label="Edit quiz name" className="ml-2" onClick={changeQuizName}>
                 <Icon name="pencil" width={20} />
               </Button>
             </div>
@@ -438,10 +458,10 @@ export default function ConfigureQuiz({
                     },
                     'ml-[1px] items-center rounded-r-none',
                   )}
-                  key={item.categoryId || idx}
+                  key={item.categoryId ?? idx}
                 >
-                  <Radio id={`category-${idx}`} value={`${idx}`} className="self-start mt-4" />
-                  <label htmlFor={`category-${idx}`} className="flex flex-1 gap-1 cursor-pointer items-start pt-3">
+                  <Radio id={`category-${idx}`} value={`${idx}`} aria-label={item.categoryName || `Category ${idx + 1}`} className="self-start mt-4" />
+                  <div className="flex min-w-0 flex-1 items-start gap-1 pt-3">
                     <span className="font-bold mr-[5px]">{idx + 1}.</span>
                     <div className="flex flex-col flex-1 gap-1">
                       {idx === activeCategoryIndex ? (
@@ -450,6 +470,7 @@ export default function ConfigureQuiz({
                           id={`categories.${idx}.categoryName`}
                           rules={{ required: 'Please enter category name' }}
                           type="text"
+                          aria-label="Category name"
                           placeholder="Enter category name"
                           variant={'filled'}
                           size="md"
@@ -458,10 +479,10 @@ export default function ConfigureQuiz({
                           control={control}
                         />
                       ) : (
-                        <p className="text-base font-bold">{item.categoryName}</p>
+                        <label htmlFor={`category-${idx}`} className="cursor-pointer break-words text-base font-bold">{item.categoryName}</label>
                       )}
                       {!errors.categories?.[idx]?.categoryName?.message && (
-                        <p
+                        <div
                           className={cn('font-bold text-muted-foreground text-left text-xs', {
                             'mt-[5px]': idx === activeCategoryIndex,
                           })}
@@ -478,15 +499,16 @@ export default function ConfigureQuiz({
                                 Incomplete
                               </Badge>
                             )}
-                        </p>
+                        </div>
                       )}
                     </div>
-                  </label>
+                  </div>
                   {categories.length > 1 && (
                     <Button
                       size="icon"
                       variant="ghost"
                       className="ml-[5px] shrink-0 self-start"
+                      aria-label={`Delete category ${idx + 1}`}
                       onClick={() => confirmRemoveCategory(idx, item.questions.length > 0)}
                     >
                       <Icon width={20} name="trash" />
@@ -526,12 +548,12 @@ export default function ConfigureQuiz({
           />
         </div>
         <div className="flex justify-center">
-          <div className="w-full max-w-2xl py-5 flex items-center gap-5">
+          <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-3 py-5 sm:flex-nowrap">
             {isPreview && (
               <Button
                 variant="outline"
                 size="xl"
-                className="rounded-full w-5/12"
+                className="w-full rounded-full sm:w-5/12"
                 onClick={() => {
                   track(TrackingEvent.CATALOG_QUIZ_NOT_SAVED, {
                     quizName,
@@ -549,7 +571,7 @@ export default function ConfigureQuiz({
               type="submit"
               variant="filled"
               size="xl"
-              className="w-7/12 rounded-full"
+              className="w-full rounded-full sm:w-7/12"
               leftIcon={<Icon name="done" color="currentColor" />}
             >
               {isPreview ? 'Add to my quizzes' : 'Complete quiz'}
@@ -562,10 +584,11 @@ export default function ConfigureQuiz({
           categories={categories}
           activeCategoryIndex={activeCategoryIndex}
           okCallback={handleMoveQuestions}
-          onClose={() => setMoveQuestionModalState({ show: false, questionId: null })}
+          onClose={closeMoveQuestionModal}
+          isSaving={isSavingQuestion}
         />
       )}
-      {typeof activeQuestionIndex === 'number' && !!activeCategory?.categoryId && (
+      {activeQuestionIndex !== null && activeCategory && (
         <Modal
           modalProps={{
             title: isAddingQuestion ? 'Add new question' : 'Edit question',
@@ -578,6 +601,7 @@ export default function ConfigureQuiz({
               />
             ),
             okText: 'Save',
+            disableOkButton: isSavingQuestion,
             size: 'xl',
             cancelCallback: closeQuestionModal,
             okCallback: () => questionEditRef.current?.requestSubmit(),

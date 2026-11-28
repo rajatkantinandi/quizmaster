@@ -35,7 +35,7 @@ export default function Catalog({ userName }: any) {
   return (
     <div className="flex flex-col gap-2">
       <Select value={sortBy} onValueChange={(val) => setSortBy(val || DEFAULT_SORT_BY)}>
-        <SelectTrigger className="max-w-[190px] ml-2">
+        <SelectTrigger aria-label="Sort catalog quizzes" className="max-w-[190px] ml-2">
           <div className="flex items-center gap-2">
             <Icon width="16" name="sort" />
             <SelectValue placeholder="Sort by" />

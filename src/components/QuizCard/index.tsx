@@ -32,6 +32,8 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
   const navigate = useNavigate();
   const { quizzesSelector, showAlert, toggleSelectedQuizzes, getInCompletedGame } = useStore();
   const [isImportingFromCatalog, setIsImportingFromCatalog] = useState(false);
+  const isSelectingQuiz = quizzesSelector.show && !quizMetadata.isInCatalog;
+  const isQuizSelected = quizzesSelector.selectedQuizzes.includes(quizMetadata.quizId);
 
   async function handlePlayGame(quizId: number) {
     const gameId = await getInCompletedGame(quizId);
@@ -59,7 +61,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
       numOfQuestions: quizMetadata.numOfQuestions,
     });
 
-    navigate(`/configure-quiz/${userName}/preview?quizName=${quizName}`);
+    navigate(`/configure-quiz/${userName}/preview?quizName=${encodeURIComponent(quizName)}`);
   }
 
   return (
@@ -76,7 +78,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
           className="opacity-50"
         />
       </div>
-      <CardContent className="flex flex-col justify-between flex-1 p-4 w-full">
+      <CardContent inert={isSelectingQuiz} className="flex flex-col justify-between flex-1 p-4 w-full">
         <div className="flex flex-col">
           <div className="flex justify-between items-start mt-4">
             <h3 className="font-bold text-sm line-clamp-2" title={quizMetadata.name}>
@@ -150,8 +152,11 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
           )}
         </div>
       </CardContent>
-      {quizzesSelector.show && !quizMetadata.isInCatalog && (
+      {isSelectingQuiz && (
         <button
+          type="button"
+          aria-label={`Select ${quizMetadata.name}`}
+          aria-pressed={isQuizSelected}
           className="absolute inset-0 bg-on-solid/50 border-0 cursor-pointer flex items-center justify-center"
           onClick={() => {
             if (quizzesSelector.action === 'publish' && quizMetadata.isDraft) {
@@ -165,9 +170,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
           }}
         >
           <Icon
-            name={
-              quizzesSelector.selectedQuizzes.includes(quizMetadata.quizId) ? 'checkmarkFilled' : 'checkmarkOutline'
-            }
+            name={isQuizSelected ? 'checkmarkFilled' : 'checkmarkOutline'}
             width={200}
             height={150}
             className="mt-[-50px]"

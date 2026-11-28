@@ -345,8 +345,8 @@ export default function PlayQuiz({ gameId, userName }) {
   return isLoading ? (
     <></>
   ) : (
-    <>
-      <div className="flex gap-2 mb-5">
+    <div className="relative">
+      <div className={cn('mb-5 flex flex-wrap items-center gap-2', shouldShowTimer() && 'pr-28 lg:pr-0')}>
         {quizName && <h2 className="text-2xl font-bold">Play game for {quizName}</h2>}
         <Button onClick={confirmCreateNewGame} variant="outline">
           Start a new game
@@ -358,12 +358,13 @@ export default function PlayQuiz({ gameId, userName }) {
         </h3>
       ) : (
         showExtraQuestionBanner && (
-          <h3 className="relative my-[5px] rounded-[10px] bg-[var(--default-button-bg)] py-3 text-center text-base">
+          <h3 className="relative my-[5px] rounded-[10px] bg-default-button px-7 py-3 text-center text-base text-on-light">
             Note: There are {allQuestions.length} questions but {gameInfo.teams.length} teams. So, the game will
             complete when each team answers equal number of questions with {allQuestions.length % gameInfo.teams.length}{' '}
             questions remaining.
             <Button
-              className="!absolute !left-auto !right-[5px] !top-[5px] !h-auto !min-w-0 !border-0 !bg-transparent !p-0"
+              className="absolute right-1 top-1 h-6 w-6 border-0 bg-transparent p-0 text-on-light hover:bg-scrim/10"
+              aria-label="Dismiss extra questions notice"
               variant="outline"
               onClick={() => setShowExtraQuestionBanner(false)}
             >
@@ -372,9 +373,9 @@ export default function PlayQuiz({ gameId, userName }) {
           </h3>
         )
       )}
-      <div className="flex flex-1 gap-6">
+      <div className="flex flex-1 flex-col gap-6 lg:flex-row">
         <div
-          className={cn('flex-1', {
+          className={cn('min-w-0 flex-1', {
             '[container-type:inline-size] [container-name:panel]': !selectedQuestion,
           })}
         >
@@ -419,7 +420,7 @@ export default function PlayQuiz({ gameId, userName }) {
             </>
           )}
           {isGameCompleted() && (
-            <div className="flex justify-center">
+            <div className="flex flex-wrap justify-center gap-2">
               {!!selectedQuestion && (
                 <Button size="lg" className="my-2.5 mr-[5px]" variant="outline" onClick={() => setSelectedQuestion(null)}>
                   Show question list
@@ -442,10 +443,13 @@ export default function PlayQuiz({ gameId, userName }) {
             </div>
           )}
         </div>
-        <div className="w-[320px] shrink-0">
+        <div className="contents lg:block lg:w-[320px] lg:shrink-0">
           {shouldShowTimer() && (
-            <>
-              <div style={{ opacity: isTimerRunning ? 1 : 0, transition: 'opacity 0.5s ease-in-out' }}>
+            <div className="absolute right-0 top-0 lg:static">
+              <div
+                className="sr-only lg:not-sr-only"
+                style={{ opacity: isTimerRunning ? 1 : 0, transition: 'opacity 0.5s ease-in-out' }}
+              >
                 {showQuestionTimer ? (
                   <h3 className="text-center text-muted-foreground">Answer the question before timer ends</h3>
                 ) : (
@@ -466,7 +470,7 @@ export default function PlayQuiz({ gameId, userName }) {
                 setIsTimerRunning={setIsTimerRunning}
                 selectedQuestionId={selectedQuestion?.questionId}
               />
-            </>
+            </div>
           )}
           <Scorecard teams={gameInfo.teams} currentTeamId={gameInfo.currentTeamId} winnerIdsCsv={winnerIdsCsv} />
         </div>
@@ -499,6 +503,6 @@ export default function PlayQuiz({ gameId, userName }) {
           />
         </>
       )}
-    </>
+    </div>
   );
 }

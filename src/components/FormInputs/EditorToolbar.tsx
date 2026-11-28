@@ -9,7 +9,6 @@ import ImageUploadModal from './ImageUploadModal';
 
 type Props = {
   editor: Editor;
-  isFocussed: boolean;
 };
 
 type ButtonParams = {
@@ -21,7 +20,7 @@ type ButtonParams = {
   onPress?: () => void;
 };
 
-export default function EditorToolbar({ editor, isFocussed }: Props) {
+export default function EditorToolbar({ editor }: Props) {
   const showPrompt = useStore.use.showPrompt();
   const showAlert = useStore.use.showAlert();
   const [showImageUploadModal, setShowImageUploadModal] = useState(false);
@@ -147,12 +146,7 @@ export default function EditorToolbar({ editor, isFocussed }: Props) {
 
   return (
     <>
-      <div
-        className={cn(
-          'absolute z-[2] m-px flex w-[calc(100%-4px)] items-stretch overflow-auto bg-[var(--off-white)] p-[5px]',
-          isFocussed ? 'opacity-100' : 'opacity-30',
-        )}
-      >
+      <div className="absolute z-[2] m-px flex w-[calc(100%-4px)] items-stretch overflow-auto bg-[var(--off-white)] p-[5px]">
         {BUTTONS.map((props) => (
           <EditorButton editor={editor} {...props} key={props.title || props.actionName} />
         ))}

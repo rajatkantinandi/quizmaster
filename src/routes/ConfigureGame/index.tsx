@@ -154,7 +154,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
   }
 
   return (
-    <div className="w-full px-6 pb-36 pt-4">
+    <div className="w-full px-1 pb-36 pt-4 sm:px-6">
       <div className="w-full max-w-[980px]">
         <h2 id="configure-game-heading" className="mb-5 flex items-end pb-2.5 text-2xl font-bold">
           Configure game for {quizName}
@@ -174,6 +174,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                 rules={{ required: 'Please enter team name' }}
                 type="text"
                 variant="filled"
+                aria-label={`Team ${idx + 1} name`}
                 placeholder="Enter team name"
                 className={cn('max-w-full', {
                   '[&_input]:h-[60px] [&_input]:pb-[15px]': mode === 'automatic',
@@ -207,7 +208,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                   onClick={() => append(getEmptyTeam())}
                   className="mx-auto w-[70%] rounded-[10px]"
                   variant="default"
-                  leftIcon={<Icon name="plus" width={18} />}
+                  leftIcon={<Icon name="plus" width={18} color="black" aria-hidden="true" />}
                 >
                   Add team
                 </Button>
@@ -238,6 +239,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
           <div className="flex items-center gap-2 mb-5">
             <Checkbox
               id="isQuestionPointsHidden"
+              aria-label="Hide points until the question is revealed"
               checked={isQuestionPointsHidden}
               onCheckedChange={() => {
                 setValue('isQuestionPointsHidden', !isQuestionPointsHidden);
@@ -245,10 +247,11 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
             />
             <label htmlFor="isQuestionPointsHidden">Hide points until the question is revealed</label>
           </div>
-          <div className="mb-5 flex items-center justify-between gap-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Checkbox
                 id="negativePointsMultiplier"
+                aria-label="Allow negative points for incorrect response"
                 checked={hasNegativePoints}
                 onCheckedChange={(checked) => {
                   setValue('negativePointsMultiplier', checked === true ? -0.25 : 0, {
@@ -259,7 +262,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
               />
               <label htmlFor="negativePointsMultiplier">Allow negative points for incorrect response</label>
             </div>
-            <div className="w-[220px] shrink-0">
+            <div className="w-full max-w-[220px]">
               <Select
                 value={hasNegativePoints ? negativePointsMultiplier.toString() : undefined}
                 onValueChange={(value) => {
@@ -270,7 +273,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                 }}
                 disabled={!hasNegativePoints}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Negative points per incorrect answer">
                   <SelectValue placeholder="Negative points" />
                 </SelectTrigger>
                 <SelectContent>
@@ -282,10 +285,11 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
             </div>
           </div>
           <h4 className="text-lg font-semibold pt-5 mb-0.5">Time limits</h4>
-          <div className="mb-5 flex items-center justify-between gap-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Checkbox
-                id="timeLimit"
+                id="enable-time-limit"
+                aria-label="Enable time limit per question"
                 checked={timeLimit !== null}
                 onCheckedChange={() => {
                   if (timeLimit === null) {
@@ -295,11 +299,12 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                   }
                 }}
               />
-              <label htmlFor="timeLimit">Time limit per question (in seconds)</label>
+              <label htmlFor="enable-time-limit">Time limit per question (in seconds)</label>
             </div>
             <FormInput
               name="timeLimit"
               id="timeLimit"
+              aria-label="Seconds per question"
               disabled={timeLimit === null}
               rules={{
                 validate: shouldBeMoreThanZero,
@@ -313,7 +318,8 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Checkbox
-                id="selectionTimeLimit"
+                id="enable-selection-time-limit"
+                aria-label="Enable question selection time limit"
                 checked={selectionTimeLimit !== null}
                 onCheckedChange={() => {
                   if (selectionTimeLimit === null) {
@@ -323,11 +329,12 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                   }
                 }}
               />
-              <label htmlFor="selectionTimeLimit">Time limit to choose a question (in seconds)</label>
+              <label htmlFor="enable-selection-time-limit">Time limit to choose a question (in seconds)</label>
             </div>
             <FormInput
               name="selectionTimeLimit"
               id="selectionTimeLimit"
+              aria-label="Seconds to choose a question"
               disabled={selectionTimeLimit === null}
               rules={{
                 validate: shouldBeMoreThanZero,

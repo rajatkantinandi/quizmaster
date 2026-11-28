@@ -78,8 +78,19 @@ export default function Timer({
   }
 
   return (
-    <div className="relative h-[150px] w-[150px] mx-auto my-2.5">
-      <svg className="[transform:scaleX(-1)]" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <div
+      className={cn(
+        'relative flex h-11 items-center gap-1 rounded-md border bg-background pl-2 lg:mx-auto lg:my-2.5 lg:block lg:size-[150px] lg:border-0 lg:bg-transparent lg:pl-0',
+        alert && 'max-lg:border-destructive-text max-lg:text-destructive-text',
+        warning && 'max-lg:border-warning',
+      )}
+    >
+      <svg
+        className="hidden [transform:scaleX(-1)] lg:block"
+        viewBox="0 0 100 100"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
         <g className="fill-none stroke-none">
           <circle className="stroke-[7px] stroke-timer-track" cx="50" cy="50" r="45" />
           <path
@@ -101,20 +112,25 @@ export default function Timer({
           ></path>
         </g>
       </svg>
-      <span className="absolute w-[150px] h-[150px] top-0 flex items-center justify-center text-4xl">
+      <span className="min-w-[3ch] text-center font-semibold tabular-nums lg:absolute lg:inset-0 lg:flex lg:items-center lg:justify-center lg:text-4xl lg:font-normal">
         {formatTimeLeft(remainingTime)}
       </span>
       <Button
         variant="ghost"
         size="icon"
         className={cn(
-          'absolute left-3 top-3 rounded-full h-[124px] w-[124px] bg-transparent transition-opacity duration-300',
-          isTimerRunning ? 'opacity-0 hover:opacity-100 focus-visible:opacity-100' : 'opacity-100',
+          'h-full w-9 border-0 p-0 lg:absolute lg:left-3 lg:top-3 lg:h-[124px] lg:w-[124px] lg:rounded-full lg:bg-transparent lg:transition-opacity lg:duration-300',
+          isTimerRunning && 'lg:opacity-0 lg:hover:opacity-100 lg:focus-visible:opacity-100',
         )}
         aria-label={isTimerRunning ? 'Pause timer' : 'Start timer'}
         onClick={() => setIsTimerRunning(!isTimerRunning)}
       >
-        <Icon color="currentColor" name={isTimerRunning ? 'pause' : 'play'} width={70} height={70} />
+        <Icon
+          color="currentColor"
+          name={isTimerRunning ? 'pause' : 'play'}
+          className="size-4 lg:size-[70px]"
+          aria-hidden="true"
+        />
       </Button>
     </div>
   );

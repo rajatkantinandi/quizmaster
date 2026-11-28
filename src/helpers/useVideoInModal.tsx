@@ -13,15 +13,19 @@ export default function useVideoInModal({ videoEmbedUrl, videoTitle }: Props) {
     showModal({
       body: (
         <iframe
-          title={videoTitle}
-          width="100%"
-          height={Math.max(500, window.innerHeight - 300)}
+          title={videoTitle || 'Video'}
+          className="block aspect-video max-h-[calc(100dvh-3rem)] w-full border-0 lg:max-h-[calc(92dvh-3rem-2px)]"
           allowFullScreen
-          allow="autoplay;"
+          allow="autoplay"
           src={videoEmbedUrl}
-          frameBorder="0"
         />
       ),
+      className: [
+        'content-start overflow-hidden p-0 pt-12 sm:rounded-none sm:p-0 sm:pt-12 lg:rounded-lg',
+        'max-lg:left-0 max-lg:top-0 max-lg:h-dvh max-lg:max-h-none max-lg:w-full max-lg:max-w-none',
+        'max-lg:translate-x-0 max-lg:translate-y-0 max-lg:border-0',
+      ].join(' '),
+      bodyClassName: 'max-h-none overflow-hidden pr-0',
       okText: '',
       cancelText: '',
     });

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import Icon from '../Icon';
+import { hasValidQuestionPoints } from '../../helpers/quizViewHelper';
 
 interface Props {
   questionNum: number;
@@ -127,18 +128,18 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref: any) 
   }
 
   return (
-    <Card className="w-full max-w-none border bg-[var(--secondary-card-bg)] p-6 shadow-sm [transform:scaleY(0)] opacity-0 [transform-origin:50%_0%] animate-[slidedown_0.2s_forwards_ease-out]">
+    <Card className="w-full max-w-none border bg-[var(--secondary-card-bg)] p-3 shadow-sm sm:p-6">
       <form onSubmit={handleSubmit(onFormSubmit)} ref={ref}>
-        <div className="mb-5 flex items-center gap-8">
+        <div className="mb-5 flex flex-wrap items-center gap-3 sm:gap-8">
           <h4 className="text-lg font-bold">Question {questionNum}</h4>
           <div className="flex items-center gap-4">
-            <div className="text-sm font-bold">Points:</div>
+            <label htmlFor="points" className="text-sm font-bold">Points</label>
             <FormInput
               name="points"
               id="points"
               rules={{
                 required: 'Required',
-                validate: (value: number) => (value && value > 0) || 'Must be greater than 0',
+                validate: (value: number) => hasValidQuestionPoints(value) || 'Enter a whole number of at least 1',
               }}
               className="w-[110px]"
               type="number"
@@ -168,14 +169,15 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref: any) 
           isRichText
         />
         <Tabs defaultValue={optionType} onValueChange={onTabChange} className="pt-6">
-          <TabsList className="w-fit">
-            <TabsTrigger value="withOptions">With Options</TabsTrigger>
-            <TabsTrigger value="withoutOptions">Without Options</TabsTrigger>
+          <TabsList className="flex w-full flex-wrap sm:w-fit">
+            <TabsTrigger className="min-w-0 flex-1 px-2 sm:min-w-[140px]" value="withOptions">With Options</TabsTrigger>
+            <TabsTrigger className="min-w-0 flex-1 px-2 sm:min-w-[140px]" value="withoutOptions">Without Options</TabsTrigger>
           </TabsList>
           <TabsContent value="withOptions" className="mt-6">
             {fields.map((item: any, idx: number) => (
               <div className="flex items-start gap-4 py-3" key={options[idx].optionId}>
                 <Checkbox
+                  aria-label={`Mark option ${idx + 1} correct`}
                   checked={options[idx].isCorrect}
                   className="mt-[54px] h-8 w-8 rounded-[8px]"
                   onCheckedChange={(ev: any) => setCorrectOption(options[idx].optionId, { target: { checked: ev } })}
@@ -201,6 +203,7 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref: any) 
                   variant="ghost"
                   size="icon"
                   className="mb-2 mt-[54px]"
+                  aria-label={`Remove option ${idx + 1}`}
                   onClick={() => removeOption(idx)}>
                   <Icon width="20" name="trash" />
                 </Button>

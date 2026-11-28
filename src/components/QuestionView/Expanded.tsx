@@ -36,14 +36,14 @@ export default function ExpandedView({
       : {};
 
   return (
-    <Card className="my-3 border bg-[var(--secondary-card-bg)] p-6 text-foreground shadow-sm [transform:scaleY(0)] opacity-0 [transform-origin:50%_0%] animate-[slidedown_0.2s_forwards_ease-out]">
-      <div className="flex items-center justify-between cursor-pointer" onClick={() => setExpandedQuestionIndex(null)}>
+    <Card className="my-3 border bg-[var(--secondary-card-bg)] p-6 text-foreground shadow-sm">
+      <div className="flex cursor-pointer flex-wrap items-center justify-between gap-2" onClick={() => setExpandedQuestionIndex(null)}>
         <div className="flex items-center gap-3 flex-wrap">
           <h4 className="text-lg font-semibold">Question {questionNum}</h4>
           <span className="text-sm">{question.points} points</span>
           {!isValidQuestion && <Badge variant="destructive">Incomplete</Badge>}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="filled"
             color="dark"
@@ -61,7 +61,7 @@ export default function ExpandedView({
           <Button variant="ghost" size="icon" title="Delete" onClick={deleteQuestion}>
             <Icon name="trash" width={18} color="var(--destructive-text)" />
           </Button>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" aria-label={`Collapse question ${questionNum}`}>
             <Icon name="caretUp" />
           </Button>
         </div>

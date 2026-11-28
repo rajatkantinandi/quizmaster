@@ -61,7 +61,7 @@ export default function QuestionPlay({
   }, [selectedOptionIds]);
 
   return (
-    <Card className="my-0 max-h-[calc(90vh-120px)] overflow-auto border border-[var(--qm-card-border)] bg-[var(--secondary-card-bg)] px-6 py-5 shadow-sm">
+    <Card className="my-0 max-h-[calc(90vh-120px)] overflow-auto border border-[var(--qm-card-border)] bg-[var(--secondary-card-bg)] px-3 py-5 shadow-sm sm:px-6">
       <form
         onSubmit={handleSubmit(() => {
           if (selectedChoices) {
@@ -74,7 +74,7 @@ export default function QuestionPlay({
           }
         })}
       >
-        <div className="mb-2 flex items-center gap-4">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
           <h4 className="text-lg font-semibold mr-4">Question {selectedQuestion.questionNum}</h4>
           {negativePointsMultiplier === 0 ? (
             <Badge
@@ -86,7 +86,7 @@ export default function QuestionPlay({
               {points} pts
             </Badge>
           ) : (
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-2">
               <Badge
                 style={{
                   backgroundColor: getPointsColor(points, minQuestionPoint, maxQuestionPoint).color,
