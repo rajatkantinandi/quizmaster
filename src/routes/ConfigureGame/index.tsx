@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Info } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
@@ -45,10 +47,11 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
   });
   const [quizName, setQuizName] = useState('');
   const [numOfCategories, setNumOfCategories] = useState(0);
-  const [numOfQuestions, setNumOfQuestions] = useState(0);
+  const [numOfQuestions, setNumOfQuestions] = useState<number | null>(null);
   const { teams, timeLimit, selectionTimeLimit, isQuestionPointsHidden, negativePointsMultiplier, mode, players } =
     watch();
   const { getQuiz, addGame, showModal } = useStore();
+  const hasTooFewQuestions = numOfQuestions !== null && teams.length > numOfQuestions;
 
   useEffect(() => {
     getQuiz(quizId, false).then((x) => {
@@ -60,6 +63,10 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
   }, [quizId]);
 
   async function handleGameConfig(data: FieldValues) {
+    if (numOfQuestions === null || data.teams.length > numOfQuestions) {
+      return;
+    }
+
     if (quizId) {
       const { teams, timeLimit, selectionTimeLimit, isQuestionPointsHidden, negativePointsMultiplier } = data;
       const { gameId } = await addGame({
@@ -149,8 +156,14 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
   return (
     <div className="w-full px-6 pb-36 pt-4">
       <div className="w-full max-w-[980px]">
-        <h2 className="mb-5 flex items-end pb-2.5 text-2xl font-bold">Configure game for {quizName}</h2>
-        <form onSubmit={handleSubmit(handleGameConfig)} className="flex flex-col max-w-[860px] gap-4">
+        <h2 id="configure-game-heading" className="mb-5 flex items-end pb-2.5 text-2xl font-bold">
+          Configure game for {quizName}
+        </h2>
+        <form
+          aria-labelledby="configure-game-heading"
+          onSubmit={handleSubmit(handleGameConfig)}
+          className="flex flex-col max-w-[860px] gap-4"
+        >
           <h4 className="text-lg font-semibold">Team names</h4>
           {fields.map((team, idx) => (
             <div className="relative mb-[5px] flex flex-1 items-center gap-4" key={team.id}>
@@ -173,7 +186,13 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                 <span className="absolute bottom-[5px] left-[45px] text-sm text-gray-500">{players[idx]}</span>
               )}
               {fields.length > 2 ? (
-                <Button size="icon" variant="ghost" className="w-[25px]" onClick={() => remove(idx)}>
+                <Button
+                  aria-label={`Remove team ${idx + 1}`}
+                  size="icon"
+                  variant="ghost"
+                  className="w-[25px]"
+                  onClick={() => remove(idx)}
+                >
                   <Icon width={20} name="trash" />
                 </Button>
               ) : (
@@ -205,6 +224,16 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
               Random team generator
             </Button>
           </div>
+          {hasTooFewQuestions && (
+            <Alert className="border-primary bg-primary/10">
+              <Info className="h-5 w-5" aria-hidden="true" />
+              <AlertTitle>Not enough questions</AlertTitle>
+              <AlertDescription>
+                This quiz has fewer questions ({numOfQuestions}) than teams ({teams.length}). Add questions or use fewer
+                teams so each team can answer the same number of questions.
+              </AlertDescription>
+            </Alert>
+          )}
           <h4 className="text-lg font-semibold pt-5 mb-0.5">Points</h4>
           <div className="flex items-center gap-2 mb-5">
             <Checkbox
@@ -318,6 +347,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
         <div className="mx-auto w-full max-w-[980px]">
           <Button
             onClick={submitGameForm}
+            disabled={numOfQuestions === null || hasTooFewQuestions}
             variant="filled"
             size="lg"
             className="w-full rounded-xl border-0 bg-[linear-gradient(90deg,#4f6df5_0%,#20a7c9_100%)] text-white hover:opacity-95"
