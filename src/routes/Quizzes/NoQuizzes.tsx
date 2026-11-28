@@ -54,8 +54,8 @@ export default function NoQuizzes({ userName }: { userName: string }) {
           </ul>
         </div>
         <div className="flex flex-1 flex-col px-[10px] items-center gap-4">
-          <Icon name="settingsWheels" width={100} height={100} color="var(--score-header-bg)" />
-          <h4 className="mb-[10px] text-center font-bold text-[22px] text-[var(--score-header-bg)]">
+          <Icon name="settingsWheels" width={100} height={100} color="var(--quiz-creation-accent)" />
+          <h4 className="mb-[10px] text-center font-bold text-[22px] text-[var(--quiz-creation-accent)]">
             Make your own quizzes!
           </h4>
           <ul className="list-disc pl-6">

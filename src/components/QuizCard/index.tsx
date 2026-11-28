@@ -88,12 +88,12 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
               </Badge>
             )}
             {quizMetadata.isPublished && (
-              <Badge variant="success" className="ml-2 shrink-0">
+              <Badge variant="success" className="ml-2 shrink-0 text-green-950">
                 Published
               </Badge>
             )}
           </div>
-          <p className="text-xs italic text-gray-500 mb-1">
+          <p className="mb-1 text-xs italic text-slate-600 dark:text-muted-foreground">
             Created on:{' '}
             {new Date(quizMetadata.createDate).toLocaleDateString('en-GB', {
               day: 'numeric',

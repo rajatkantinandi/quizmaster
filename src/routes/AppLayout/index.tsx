@@ -60,8 +60,12 @@ function AppLayout() {
         <header className="h-[70px] border-b w-full sticky top-0 z-50 bg-[var(--background)]">
           <div className="flex justify-between items-center h-full px-6">
             <div className="flex h-full items-center gap-4">
-              <Link to={`/my-quizzes/${userName}`} className="ml-4 flex h-full items-center">
-                <Icon name="logo" className="block" width={150} height={50} />
+              <Link
+                to={`/my-quizzes/${userName}`}
+                aria-label="Quizmaster, My quizzes"
+                className="ml-4 flex h-full items-center"
+              >
+                <Icon name="logo" aria-hidden="true" className="block" width={150} height={50} />
               </Link>
               <HeaderTabs
                 tabs={[

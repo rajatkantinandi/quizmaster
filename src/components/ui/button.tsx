@@ -57,7 +57,7 @@ const buttonVariants = cva(
       { variant: 'outline', color: 'green', className: 'text-correct-color border-correct-color hover:bg-green-50' },
       { variant: 'light', color: 'green', className: 'text-correct-color hover:bg-green-50 bg-[var(--background)]' },
       { variant: 'ghost', color: 'green', className: 'text-correct-color hover:bg-green-50' },
-      { variant: 'filled', color: 'pink', className: 'bg-quiz-pink hover:opacity-90 text-white' },
+      { variant: 'filled', color: 'pink', className: 'bg-pink-700 text-white hover:bg-pink-800' },
       { variant: 'outline', color: 'pink', className: 'text-quiz-pink border-quiz-pink hover:bg-pink-50' },
       { variant: 'light', color: 'pink', className: 'text-quiz-pink hover:bg-pink-50 bg-[var(--background)]' },
       { variant: 'ghost', color: 'pink', className: 'text-quiz-pink hover:bg-pink-50' },
