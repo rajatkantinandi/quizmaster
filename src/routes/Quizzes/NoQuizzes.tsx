@@ -23,16 +23,16 @@ export default function NoQuizzes({ userName }: { userName: string }) {
           thumbnailUrl="https://i.ytimg.com/vi/2aGqrP1lpFw/hqdefault.jpg"
           videoTitle="Watch the demo"
         />
-        <p className="my-4 text-[20px] text-[var(--gray-dark)]">
+        <p className="my-4 text-[20px] text-muted-foreground">
           It is ideal for quizmasters looking to customise and host their quizzes.
         </p>
-        <div className="flex justify-center gap-[50px] mt-5">
+        <div className="mt-5 flex flex-wrap justify-center gap-3 sm:gap-8 xl:gap-[50px]">
           <CreateQuizButton userName={userName} />
           <Button
             size="lg"
             onClick={() => navigate(`/catalog/${userName}`)}
-            className="shadow-sm bg-blue-800 hover:bg-blue-700 text-lg"
-            leftIcon={<Icon color="white" width={18} height={18} name="download" />}
+            className="shadow-sm bg-info hover:bg-info-hover text-lg"
+            leftIcon={<Icon color="currentColor" width={18} height={18} name="download" />}
           >
             Add from catalog
           </Button>
@@ -40,15 +40,15 @@ export default function NoQuizzes({ userName }: { userName: string }) {
         </div>
       </section>
       <Separator className="w-4/5 mt-[60px] mb-[50px]" />
-      <section className="flex max-w-[1200px] flex-row p-5">
+      <section className="flex max-w-[1200px] flex-col gap-8 p-5 md:flex-row md:gap-0">
         <div className="flex flex-1 flex-col px-[10px] items-center gap-4">
           <Icon name="peopleNearby" width={100} height={100} color="var(--primary)" />
           <h4 className="mb-[10px] text-center font-bold text-[22px] text-[var(--primary)]">Free for everyone</h4>
           <ul className="list-disc pl-6">
-            <li className="mb-2 font-body text-[18px] text-[var(--gray-dark)]">
+            <li className="mb-2 font-body text-[18px] text-muted-foreground">
               Create quizzes or use curated ones from our catalog for free.
             </li>
-            <li className="mb-2 font-body text-[18px] text-[var(--gray-dark)]">
+            <li className="mb-2 font-body text-[18px] text-muted-foreground">
               Download and share quizzes with friends at no cost.
             </li>
           </ul>
@@ -59,10 +59,10 @@ export default function NoQuizzes({ userName }: { userName: string }) {
             Make your own quizzes!
           </h4>
           <ul className="list-disc pl-6">
-            <li className="mb-2 font-body text-[18px] text-[var(--gray-dark)]">
+            <li className="mb-2 font-body text-[18px] text-muted-foreground">
               Create custom quizzes with various categories and questions.
             </li>
-            <li className="mb-2 font-body text-[18px] text-[var(--gray-dark)]">
+            <li className="mb-2 font-body text-[18px] text-muted-foreground">
               Incorporate videos, images, formatted text, and custom question points.
             </li>
           </ul>
@@ -73,10 +73,10 @@ export default function NoQuizzes({ userName }: { userName: string }) {
             Make quiz hosting fun
           </h4>
           <ul className="list-disc pl-6">
-            <li className="mb-2 font-body text-[18px] text-[var(--gray-dark)]">
+            <li className="mb-2 font-body text-[18px] text-muted-foreground">
               Form teams by typing in team names or opt for random team generation.
             </li>
-            <li className="mb-2 font-body text-[18px] text-[var(--gray-dark)]">
+            <li className="mb-2 font-body text-[18px] text-muted-foreground">
               Flexibility to modify quiz settings like negative points, time limits, and the display of points while
               you're hosting.
             </li>

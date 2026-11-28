@@ -462,7 +462,7 @@ export default function ConfigureQuiz({
                       )}
                       {!errors.categories?.[idx]?.categoryName?.message && (
                         <p
-                          className={cn('font-bold text-gray-500 text-left text-xs', {
+                          className={cn('font-bold text-muted-foreground text-left text-xs', {
                             'mt-[5px]': idx === activeCategoryIndex,
                           })}
                         >
@@ -550,7 +550,7 @@ export default function ConfigureQuiz({
               variant="filled"
               size="xl"
               className="w-7/12 rounded-full"
-              leftIcon={<Icon name="done" color="#ffffff" />}
+              leftIcon={<Icon name="done" color="currentColor" />}
             >
               {isPreview ? 'Add to my quizzes' : 'Complete quiz'}
             </Button>

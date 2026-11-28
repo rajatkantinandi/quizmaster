@@ -18,7 +18,7 @@ function CreateQuizButton({ userName, isFloating = false }: Props): React.JSX.El
       variant="filled"
       className={isFloating ? 'shadow-lg' : 'shadow-sm text-lg'}
       radius="xl"
-      leftIcon={<Icon name="plus" color="#ffffff" width={18} height={18} />}
+      leftIcon={<Icon name="plus" color="currentColor" width={18} height={18} />}
     >
       Create Quiz
     </Button>

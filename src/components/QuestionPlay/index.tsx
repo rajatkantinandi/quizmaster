@@ -80,6 +80,7 @@ export default function QuestionPlay({
             <Badge
               style={{
                 backgroundColor: getPointsColor(points, minQuestionPoint, maxQuestionPoint).color,
+                color: 'var(--on-light)',
               }}
             >
               {points} pts
@@ -89,6 +90,7 @@ export default function QuestionPlay({
               <Badge
                 style={{
                   backgroundColor: getPointsColor(points, minQuestionPoint, maxQuestionPoint).color,
+                  color: 'var(--on-light)',
                 }}
               >
                 Correct: {points} points
@@ -97,7 +99,7 @@ export default function QuestionPlay({
             </div>
           )}
           {!isAttempted && isGameCompleted && (
-            <Badge variant="secondary" className="bg-orange-500">
+            <Badge variant="warning">
               Unanswered
             </Badge>
           )}

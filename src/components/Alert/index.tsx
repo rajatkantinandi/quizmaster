@@ -25,13 +25,13 @@ function Alert() {
   function getAlertClass() {
     switch (type) {
       case 'success':
-        return 'border-transparent bg-correct-color text-white';
+        return 'border-transparent bg-success text-on-solid';
       case 'error':
-        return 'border-transparent bg-incorrect-color text-white';
+        return 'border-transparent bg-destructive text-destructive-foreground';
       case 'warning':
-        return 'border-transparent bg-warning text-white';
+        return 'border-transparent bg-warning text-warning-foreground';
       default:
-        return 'border-transparent bg-primary text-white';
+        return 'border-transparent bg-primary text-primary-foreground';
     }
   }
 
@@ -43,7 +43,7 @@ function Alert() {
         <AlertTitle className="pr-8 font-bold">{message}</AlertTitle>
         <button
           aria-label="Close alert"
-          className="absolute right-3 top-3 text-2xl leading-none text-white/90 transition-opacity hover:text-white hover:opacity-100"
+          className="absolute right-3 top-3 text-2xl leading-none text-current opacity-90 transition-opacity hover:opacity-100"
           onClick={handleClose}
           type="button">
           ×

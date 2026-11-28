@@ -183,7 +183,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                 my="md"
               />
               {mode === 'automatic' && (
-                <span className="absolute bottom-[5px] left-[45px] text-sm text-gray-500">{players[idx]}</span>
+                <span className="absolute bottom-[5px] left-[45px] text-sm text-muted-foreground">{players[idx]}</span>
               )}
               {fields.length > 2 ? (
                 <Button
@@ -218,7 +218,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
             <Button
               variant="filled"
               className="mx-auto w-[70%] rounded-[10px]"
-              leftIcon={<Icon color="white" name="randomTeam" width={20} />}
+              leftIcon={<Icon color="currentColor" name="randomTeam" width={20} />}
               onClick={showTeamGenerator}
             >
               Random team generator
@@ -350,8 +350,8 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
             disabled={numOfQuestions === null || hasTooFewQuestions}
             variant="filled"
             size="lg"
-            className="w-full rounded-xl border-0 bg-[linear-gradient(90deg,#4f6df5_0%,#20a7c9_100%)] text-white hover:opacity-95"
-            leftIcon={<Icon name="done" color="#ffffff" />}
+            className="w-full rounded-xl border-0 bg-game-start text-on-solid hover:opacity-95"
+            leftIcon={<Icon name="done" color="currentColor" />}
           >
             Play Game
           </Button>

@@ -7,7 +7,7 @@ function QuizSelectorBanner({ show, message, selectedQuizzes, onNextClick, onCan
   if (!show) return null;
 
   return (
-    <div className="fixed top-[70px] left-1/2 -translate-x-1/2 w-[600px] max-w-full bg-[var(--primary-button-bg)] text-white p-4 rounded-lg shadow-xl z-50">
+    <div className="z-50 mx-auto mb-4 max-w-[600px] rounded-lg bg-primary-action p-4 text-on-solid shadow-xl xl:fixed xl:left-1/2 xl:top-[70px] xl:w-[600px] xl:-translate-x-1/2">
       <div className="flex justify-between items-center">
         <div>
           <span className="text-lg">{message}</span>
@@ -22,8 +22,7 @@ function QuizSelectorBanner({ show, message, selectedQuizzes, onNextClick, onCan
         <div className="flex gap-2">
           {!!onNextClick && (
             <Button
-              variant="light"
-              color="teal"
+              variant="default"
               size="sm"
               disabled={selectedQuizzes.length === 0}
               onClick={() => onNextClick(selectedQuizzes)}
@@ -32,7 +31,7 @@ function QuizSelectorBanner({ show, message, selectedQuizzes, onNextClick, onCan
             </Button>
           )}
           {!!onCancelClick && (
-            <Button variant="ghost" className="text-white" size="sm" onClick={() => onCancelClick()}>
+            <Button variant="ghost" className="text-on-solid hover:bg-on-solid/10" size="sm" onClick={() => onCancelClick()}>
               Cancel
             </Button>
           )}

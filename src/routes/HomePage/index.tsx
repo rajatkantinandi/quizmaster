@@ -31,7 +31,7 @@ export default function HomePage() {
       <div className="flex min-h-screen items-center justify-center bg-[var(--qm-primary)] p-4">
         <div className="w-full max-w-md">
           <div className="mb-6 text-center">
-            <Icon color="#ffffff" name="logo" className="mb-4" width={200} height={60} />
+            <Icon color="var(--primary-foreground)" name="logo" className="mb-4" width={200} height={60} />
           </div>
           {getViewType()}
         </div>

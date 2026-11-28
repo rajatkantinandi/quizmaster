@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Icon from '../../components/Icon';
@@ -6,8 +6,8 @@ import Icon from '../../components/Icon';
 interface Props {
   duration: number;
   isTimerRunning?: boolean;
-  handleTimeUp: Function;
-  setIsTimerRunning: Function;
+  handleTimeUp: () => void;
+  setIsTimerRunning: (isRunning: boolean) => void;
   selectedQuestionId: string | undefined;
 }
 
@@ -24,6 +24,11 @@ export default function Timer({
   const [circleDasharray, setCircleDasharray] = useState(`${timerCircleCircumference}`);
   const [alert, setAlert] = useState(false);
   const [warning, setWarning] = useState(false);
+  const callbacks = useRef({ handleTimeUp, setIsTimerRunning });
+
+  useLayoutEffect(() => {
+    callbacks.current = { handleTimeUp, setIsTimerRunning };
+  }, [handleTimeUp, setIsTimerRunning]);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -31,8 +36,8 @@ export default function Timer({
     if (isTimerRunning) {
       timer = setTimeout(() => {
         if (remainingTime === 0) {
-          setIsTimerRunning(false);
-          handleTimeUp();
+          callbacks.current.setIsTimerRunning(false);
+          callbacks.current.handleTimeUp();
         } else {
           const timeLeft = remainingTime - 1;
           const rawTimeFraction = timeLeft / duration;
@@ -52,7 +57,7 @@ export default function Timer({
     return () => {
       clearTimeout(timer);
     };
-  }, [isTimerRunning, remainingTime, duration, handleTimeUp, setIsTimerRunning]);
+  }, [isTimerRunning, remainingTime, duration, selectedQuestionId]);
 
   useEffect(() => {
     setRemainingTime(duration);
@@ -76,16 +81,16 @@ export default function Timer({
     <div className="relative h-[150px] w-[150px] mx-auto my-2.5">
       <svg className="[transform:scaleX(-1)]" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <g className="fill-none stroke-none">
-          <circle className="stroke-[7px] stroke-gray-400" cx="50" cy="50" r="45" />
+          <circle className="stroke-[7px] stroke-timer-track" cx="50" cy="50" r="45" />
           <path
             id="base-timer-path-remaining"
             strokeDasharray={circleDasharray}
             className={cn({
               'stroke-[7px] [stroke-linecap:round] [transform:rotate(90deg)] [transform-origin:center] transition-all duration-1000 stroke-current':
                 true,
-              'text-green-500': !alert && !warning,
-              'text-yellow-500': warning,
-              'text-red-500': alert,
+              'text-correct-color': !alert && !warning,
+              'text-warning': warning,
+              'text-incorrect-color': alert,
             })}
             d="
               M 50, 50

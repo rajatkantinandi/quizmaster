@@ -81,7 +81,7 @@ export default function FormTextArea({
           {error && !!error.message && (
             <p
               id={`${inputId}-error`}
-              className="mt-1 rounded-b-[10px] bg-background px-2.5 py-[5px] text-sm text-incorrect-color"
+              className="mt-1 rounded-b-[10px] bg-background px-2.5 py-[5px] text-sm text-destructive-text"
             >
               {error.message}
             </p>

@@ -38,8 +38,8 @@ export default function QuestionsList({
 
       return correctOptionIds.length === selectedOptionIds.length &&
         !correctOptionIds.some((x) => !selectedOptionIds.includes(x))
-        ? 'var(--points-color-1)'
-        : 'var(--points-color-5)';
+        ? 'var(--success)'
+        : 'var(--destructive)';
     } else {
       return getPointsColor(question.points, minQuestionPoint, maxQuestionPoint).bgColor;
     }
@@ -47,9 +47,9 @@ export default function QuestionsList({
 
   function getQuestionColor(question: IQuestion) {
     if (attemptedQuestionIds.includes(question.questionId)) {
-      return '#ffffff';
+      return 'var(--on-solid)';
     } else {
-      return getPointsColor(question.points, minQuestionPoint, maxQuestionPoint).color;
+      return getPointsColor(question.points, minQuestionPoint, maxQuestionPoint).textColor;
     }
   }
 
@@ -99,12 +99,16 @@ export default function QuestionsList({
                           <span>Question {question.questionNum}</span>
                           <Badge
                             variant="secondary"
-                            className="font-bold uppercase text-white"
-                            style={{
-                              backgroundColor: attemptedQuestionIds.includes(question.questionId)
-                                ? 'var(--gray-dark)'
-                                : getPointsColor(question.points, minQuestionPoint, maxQuestionPoint).color,
-                            }}
+                            className="font-bold uppercase"
+                            style={
+                              attemptedQuestionIds.includes(question.questionId)
+                                ? { backgroundColor: 'var(--neutral-action)', color: 'var(--on-solid)' }
+                                : {
+                                    backgroundColor: getPointsColor(question.points, minQuestionPoint, maxQuestionPoint)
+                                      .color,
+                                    color: 'var(--on-light)',
+                                  }
+                            }
                           >
                             {question.points} PTS
                           </Badge>

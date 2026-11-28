@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/button';
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon';
 import ImportQuizzesButton from '../../components/ImportQuizzesButton';
@@ -74,7 +73,7 @@ export default function ActionBar({ quizzes }: Props) {
   }
 
   return (
-    <div className="flex items-center gap-4 mb-5 mt-2 justify-between">
+    <div className="mb-5 mt-2 flex flex-wrap items-center justify-between gap-4">
       <Select value={sortBy} onValueChange={(val) => setSortBy(val || DEFAULT_SORT_BY)}>
         <SelectTrigger className="max-w-[190px]">
           <div className="flex items-center gap-2">
@@ -92,9 +91,9 @@ export default function ActionBar({ quizzes }: Props) {
         <ImportQuizzesButton />
         <Button
           onClick={handleDeleteQuizzes}
-          className={cn('bg-[#c10606] text-white hover:bg-[#a80505]')}
+          color="red"
           title="Delete Quizzes"
-          leftIcon={<Icon color="white" width="16" name="trash" />}>
+          leftIcon={<Icon color="currentColor" width="16" name="trash" />}>
           Delete Quizzes
         </Button>
       </div>

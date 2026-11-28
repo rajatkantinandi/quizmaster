@@ -37,8 +37,8 @@ function ImportQuizzesButton({
       <Button
         size={size}
         onClick={handleClick}
-        className={cn(`bg-lime-700 hover:bg-lime-800`, className)}
-        leftIcon={<Icon color="white" width={18} height={18} name="download" />}
+        className={cn('bg-import-action hover:bg-import-action-hover', className)}
+        leftIcon={<Icon color="currentColor" width={18} height={18} name="download" />}
         radius={radius}
       >
         Import Quizzes

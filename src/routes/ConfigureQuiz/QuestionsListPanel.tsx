@@ -107,7 +107,7 @@ export default function QuestionsListPanel({
           {rearrangeMode ? (
             <Button
               size="sm"
-              className="h-9 w-[150px] rounded-[10px] bg-teal-600 px-4 text-sm hover:bg-teal-700"
+              className="h-9 w-[150px] rounded-[10px] px-4 text-sm"
               onClick={handleRearrangeQuestions}
             >
               Done
@@ -124,7 +124,8 @@ export default function QuestionsListPanel({
               </Button>
               <Button
                 size="sm"
-                className="h-9 rounded-[10px] bg-green-600 px-5 text-sm hover:bg-green-700"
+                color="green"
+                className="h-9 rounded-[10px] px-5 text-sm"
                 onClick={handleRearrangeQuestions}
               >
                 Rearrange Questions

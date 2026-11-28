@@ -17,12 +17,12 @@ export default function Scorecard({ teams, currentTeamId, winnerIdsCsv }) {
             <AccordionItem key={team.teamId} value={`${team.teamId}`} className="bg-background">
               <AccordionTrigger
                 className={cn('flex items-center px-3', {
-                  'flex-nowrap bg-[rgb(34,139,230)] text-white': team.teamId === currentTeamId,
+                  'flex-nowrap bg-info text-on-solid': team.teamId === currentTeamId,
                 })}
               >
                 <TeamAvatar team={team} />
                 <div className="flex justify-between items-center w-full px-2">
-                  <p className={cn('truncate', { 'text-white': team.teamId === currentTeamId })}>{team.name}</p>
+                  <p className="truncate">{team.name}</p>
                   <div>
                     {(team.score || 0).toFixed(2)}
                     {team.teamId && winnerIdsCsv.includes(`${team.teamId}`) && <span title="winner"> 👑</span>}
@@ -46,12 +46,12 @@ export default function Scorecard({ teams, currentTeamId, winnerIdsCsv }) {
           <div
             key={t.teamId}
             className={cn('flex justify-between items-center my-2.5 mx-5 bg-background rounded-lg py-2 px-3', {
-              'flex-nowrap bg-[rgb(34,139,230)] text-white': t.teamId === currentTeamId,
+              'flex-nowrap bg-info text-on-solid': t.teamId === currentTeamId,
             })}
           >
             <div className="flex items-center gap-2">
               <TeamAvatar team={t} />
-              <p className={cn('text-lg truncate', { 'text-white': t.teamId === currentTeamId })}>{t.name}</p>
+              <p className="truncate text-lg">{t.name}</p>
             </div>
             <div>
               {t.score.toFixed(2)}

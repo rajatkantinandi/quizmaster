@@ -56,7 +56,7 @@ export default function CollapsedView({
               Edit
             </Button>
             <Button variant="ghost" size="icon" title="Delete" onClick={deleteQuestion}>
-              <Icon name="trash" width={18} color="var(--incorrect-color)" />
+              <Icon name="trash" width={18} color="var(--destructive-text)" />
             </Button>
             <Button variant="ghost" size="icon">
               <Icon name="caretDown" />

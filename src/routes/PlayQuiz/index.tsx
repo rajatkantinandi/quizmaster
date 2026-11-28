@@ -20,6 +20,14 @@ const defaultQuizInfo: QuizInfo = {
   isAddedFromCatalog: false,
 };
 
+const confettiColorProperties = [
+  '--confetti-pink',
+  '--confetti-orange',
+  '--confetti-peach',
+  '--confetti-yellow',
+  '--confetti-blue',
+];
+
 function getAllQuestions(categories): IQuestion[] {
   return categories.reduce((acc, category) => acc.concat(category.questions), [] as IQuestion[]);
 }
@@ -47,6 +55,13 @@ export default function PlayQuiz({ gameId, userName }) {
   const maxQuestionPoint = useMemo(() => getMinOrMaxPoints(categories, Math.max), [categories]);
   const allQuestions = useMemo(() => getAllQuestions(categories), [categories]);
   const [showExtraQuestionBanner, setShowExtraQuestionBanner] = useState(false);
+  const confettiColors = useMemo(() => {
+    if (!winnerIdsCsv) return undefined;
+
+    const theme = getComputedStyle(document.documentElement);
+    const colors = confettiColorProperties.map((property) => theme.getPropertyValue(property).trim());
+    return colors.every(Boolean) ? colors : undefined;
+  }, [winnerIdsCsv]);
 
   function getMinOrMaxPoints(categories, func) {
     return func(
@@ -432,9 +447,9 @@ export default function PlayQuiz({ gameId, userName }) {
             <>
               <div style={{ opacity: isTimerRunning ? 1 : 0, transition: 'opacity 0.5s ease-in-out' }}>
                 {showQuestionTimer ? (
-                  <h3 className="text-center text-gray-500">Answer the question before timer ends</h3>
+                  <h3 className="text-center text-muted-foreground">Answer the question before timer ends</h3>
                 ) : (
-                  <h3 className="text-center text-gray-500">Select a question before timer ends</h3>
+                  <h3 className="text-center text-muted-foreground">Select a question before timer ends</h3>
                 )}
               </div>
               <Timer
@@ -468,7 +483,7 @@ export default function PlayQuiz({ gameId, userName }) {
             effectInterval={1000}
             launchSpeed={4}
             effectCount={2}
-            colors={['#ff577f', '#ff884b', '#ffd384', '#fff9b0', '#3498db']}
+            colors={confettiColors}
           />
           <Confetti
             x={0.9}
@@ -480,7 +495,7 @@ export default function PlayQuiz({ gameId, userName }) {
             effectInterval={1000}
             launchSpeed={4}
             effectCount={2}
-            colors={['#ff577f', '#ff884b', '#ffd384', '#fff9b0', '#3498db']}
+            colors={confettiColors}
           />
         </>
       )}

@@ -68,7 +68,7 @@ function ImageUploadModal({ okCallback, hideModal, title }: Props) {
             placeholder="https//example.com/image.png"
           />
           {isInvalid && !!text.trim() && !isLoading && (
-            <p className="text-red-500 text-sm mt-2">⚠️ Failed to load the image, please enter a valid image URL</p>
+            <p className="text-destructive-text text-sm mt-2">⚠️ Failed to load the image, please enter a valid image URL</p>
           )}
           {!!text.trim() && (
             <>

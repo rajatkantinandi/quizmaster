@@ -9,7 +9,7 @@ export default function Footer() {
       <footer className="flex justify-center font-display text-[18px]">
         <div className="flex flex-col items-center">
           <div>© {new Date().getFullYear()} Quizmaster</div>
-          <div className="my-[10px] flex items-center text-[18px]">
+          <div className="my-[10px] flex flex-wrap items-center justify-center gap-y-2 px-3 text-[18px]">
             Find us on
             <a
               className="flex items-center px-[10px]"

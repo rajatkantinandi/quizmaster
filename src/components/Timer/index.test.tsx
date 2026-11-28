@@ -47,3 +47,31 @@ test('offers a start control while paused and resets for a new question', () => 
   expect(screen.getByText('0:30')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Pause timer' })).toBeInTheDocument();
 });
+
+test('keeps the next tick scheduled when callbacks change and calls the latest callbacks', () => {
+  const props = { duration: 1, isTimerRunning: true, selectedQuestionId: 'first' };
+  const originalTimeUp = jest.fn();
+  const originalSetIsRunning = jest.fn();
+  const { rerender } = render(
+    <Timer {...props} handleTimeUp={originalTimeUp} setIsTimerRunning={originalSetIsRunning} />,
+  );
+  act(() => {
+    jest.advanceTimersByTime(500);
+  });
+
+  const handleTimeUp = jest.fn();
+  const setIsTimerRunning = jest.fn();
+  rerender(<Timer {...props} handleTimeUp={handleTimeUp} setIsTimerRunning={setIsTimerRunning} />);
+  act(() => {
+    jest.advanceTimersByTime(500);
+  });
+  expect(screen.getByText('0:00')).toBeInTheDocument();
+
+  act(() => {
+    jest.advanceTimersByTime(1000);
+  });
+  expect(handleTimeUp).toHaveBeenCalledTimes(1);
+  expect(setIsTimerRunning).toHaveBeenCalledWith(false);
+  expect(originalTimeUp).not.toHaveBeenCalled();
+  expect(originalSetIsRunning).not.toHaveBeenCalled();
+});

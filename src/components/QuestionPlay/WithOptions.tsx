@@ -26,10 +26,10 @@ export default function WithOptions({
     if (!isAttempted || !selectedOptionIds) return '';
     if (selectedOptionIds.includes(option.optionId)) {
       return option.isCorrect
-        ? 'data-[state=checked]:bg-green-700 data-[state=checked]:border-green-700 data-[state=checked]:text-white'
-        : 'data-[state=checked]:bg-red-700 data-[state=checked]:border-red-700 data-[state=checked]:text-white';
+        ? 'data-[state=checked]:bg-success data-[state=checked]:border-success data-[state=checked]:text-on-solid'
+        : 'data-[state=checked]:bg-destructive data-[state=checked]:border-destructive data-[state=checked]:text-on-solid';
     }
-    return option.isCorrect ? 'bg-red-200 border-red-500 dark:bg-red-950' : '';
+    return option.isCorrect ? 'border-destructive-text bg-destructive-muted' : '';
   }
 
   return (
@@ -51,7 +51,7 @@ export default function WithOptions({
                   <Checkbox
                     checked
                     aria-label={`Correct answer ${index + 1}`}
-                    className="pointer-events-none data-[state=checked]:bg-green-700 data-[state=checked]:border-green-700 data-[state=checked]:text-white"
+                    className="pointer-events-none data-[state=checked]:bg-success data-[state=checked]:border-success data-[state=checked]:text-on-solid"
                     tabIndex={-1}
                   />
                 )}

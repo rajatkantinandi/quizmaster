@@ -72,7 +72,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
           name={`quiz_${(index % 13) + 1}` as IconName}
           width="100%"
           height={120}
-          color="#ffffff"
+          color="var(--on-solid)"
           className="opacity-50"
         />
       </div>
@@ -88,12 +88,12 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
               </Badge>
             )}
             {quizMetadata.isPublished && (
-              <Badge variant="success" className="ml-2 shrink-0 text-green-950">
+              <Badge variant="success" className="ml-2 shrink-0">
                 Published
               </Badge>
             )}
           </div>
-          <p className="mb-1 text-xs italic text-slate-600 dark:text-muted-foreground">
+          <p className="mb-1 text-xs italic text-muted-foreground">
             Created on:{' '}
             {new Date(quizMetadata.createDate).toLocaleDateString('en-GB', {
               day: 'numeric',
@@ -112,7 +112,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
               variant="filled"
               color="pink"
               className="w-full"
-              leftIcon={<Icon color="#ffffff" name={quizMetadata.isInCatalog ? 'play' : 'pencil'} width={16} />}
+              leftIcon={<Icon color="currentColor" name={quizMetadata.isInCatalog ? 'play' : 'pencil'} width={16} />}
               disabled={isImportingFromCatalog}
               onClick={() => {
                 if (quizMetadata.isInCatalog) {
@@ -128,7 +128,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
             <>
               <Button
                 className="flex-1"
-                leftIcon={<Icon color="#ffffff" name="playCircle" width={16} />}
+                leftIcon={<Icon color="currentColor" name="playCircle" width={16} />}
                 onClick={() => handlePlayGame(quizMetadata.quizId)}
               >
                 Play
@@ -139,11 +139,11 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
                 size="icon"
                 onClick={() => navigate(`/configure-quiz/${userName}/${quizMetadata.quizId}`)}
               >
-                <Icon color="var(--gray-dark)" name="pencil" width={18} />
+                <Icon color="var(--muted-foreground)" name="pencil" width={18} />
               </Button>
               {!!handleDownload && (
                 <Button title="Download quiz" variant="light" size="icon" onClick={handleDownload}>
-                  <Icon color="var(--gray-dark)" name="download" width={18} />
+                  <Icon color="var(--muted-foreground)" name="download" width={18} />
                 </Button>
               )}
             </>
@@ -152,7 +152,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
       </CardContent>
       {quizzesSelector.show && !quizMetadata.isInCatalog && (
         <button
-          className="absolute inset-0 bg-white/50 border-0 cursor-pointer flex items-center justify-center"
+          className="absolute inset-0 bg-on-solid/50 border-0 cursor-pointer flex items-center justify-center"
           onClick={() => {
             if (quizzesSelector.action === 'publish' && quizMetadata.isDraft) {
               showAlert({

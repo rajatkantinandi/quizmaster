@@ -186,7 +186,7 @@ function EditorButton({ editor, children, commandName, actionName, actionParams,
         'ml-0.5 min-w-5 shrink-0 rounded-[5px] border border-[var(--border-gray)] bg-[var(--off-white)] px-[5px] py-0.5 text-primary disabled:bg-[var(--border-gray)] disabled:opacity-60',
         actionName &&
           editor.isActive(actionName, actionParams) &&
-          'bg-[var(--gray-dark)] text-[var(--off-white)] [&_svg]:fill-[var(--off-white)]',
+          'bg-neutral-action text-on-solid [&_svg]:fill-on-solid',
       )}
     >
       {children}
