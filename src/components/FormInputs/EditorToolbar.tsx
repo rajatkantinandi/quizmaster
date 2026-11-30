@@ -3,7 +3,7 @@ import { ChainedCommands, Editor } from '@tiptap/react';
 import React, { useCallback, useMemo, useState } from 'react';
 import { isValidUrl } from '../../helpers/url';
 import { getEmbedUrlFromURL } from '../../helpers/video';
-import { useStore } from '../../useStore';
+import { useStoreValue } from '../../useStore';
 import Icon from '../Icon';
 import ImageUploadModal from './ImageUploadModal';
 
@@ -21,8 +21,8 @@ type ButtonParams = {
 };
 
 export default function EditorToolbar({ editor }: Props) {
-  const showPrompt = useStore.use.showPrompt();
-  const showAlert = useStore.use.showAlert();
+  const showPrompt = useStoreValue('showPrompt');
+  const showAlert = useStoreValue('showAlert');
   const [showImageUploadModal, setShowImageUploadModal] = useState(false);
   const handleLink = useCallback(() => {
     const previousUrl = editor.getAttributes('link').href;

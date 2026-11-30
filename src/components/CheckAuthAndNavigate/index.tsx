@@ -1,11 +1,11 @@
 import { Navigate } from 'react-router-dom';
 // import Cookies from 'js-cookie';
-import { useStore } from '../../useStore';
+import { useStoreValue } from '../../useStore';
 import React from 'react';
 import { isValidUser } from '../../helpers/authHelper';
 
 function CheckAuthAndNavigate() {
-  const userData = useStore((state) => state.userData);
+  const userData = useStoreValue('userData');
   /**
    * Original code
   ```js

@@ -594,9 +594,10 @@ export default function ConfigureQuiz({
       )}
       {activeQuestionIndex !== null && activeCategory && (
         <Modal
+          deferBodyUntilOpen
           modalProps={{
             title: isAddingQuestion ? 'Add new question' : 'Edit question',
-            bodyClassName: 'max-sm:pr-0',
+            bodyClassName: 'h-[calc(100vh-250px)] max-sm:pr-0',
             body: (
               <QuestionEdit
                 questionNum={activeQuestionIndex + 1}

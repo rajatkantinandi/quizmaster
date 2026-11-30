@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useStore } from '../../useStore';
+import { useStoreValue } from '../../useStore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useForm } from 'react-hook-form';
 import { FormInput } from '../FormInputs';
 
 function Prompt() {
-  const showPrompt = useStore.use.showPrompt();
-  const prompt = useStore.use.prompt();
+  const showPrompt = useStoreValue('showPrompt');
+  const prompt = useStoreValue('prompt');
   const [disableOkButton, setDisableOkButton] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   const {

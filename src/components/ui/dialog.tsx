@@ -16,7 +16,9 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-scrim/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'fixed inset-0 z-50 bg-scrim/60 motion-safe:will-change-[opacity]',
+      'motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:duration-200',
+      'motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0',
       className,
     )}
     {...props}
@@ -34,10 +36,17 @@ const DialogContent = React.forwardRef<
       ref={ref}
       aria-describedby={undefined}
       className={cn(
-        'fixed z-50 grid gap-4 border bg-background p-4 shadow-lg duration-200 sm:p-6 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+        'fixed z-50 grid gap-4 border bg-background p-4 shadow-lg motion-safe:will-change-[opacity,transform] sm:p-6',
         placement === 'bottom'
-          ? 'inset-x-0 bottom-0 max-h-[80dvh] w-full gap-0 overflow-y-auto overscroll-contain rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom motion-reduce:animate-none'
-          : 'left-[50%] top-[50%] w-[calc(100%-1rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] sm:rounded-lg data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]',
+          ? [
+              'inset-x-0 bottom-0 max-h-[80dvh] w-full gap-0 overflow-y-auto overscroll-contain rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+              'motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:slide-in-from-bottom motion-safe:data-[state=open]:duration-200',
+              'motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:slide-out-to-bottom',
+            ]
+          : [
+              'left-[50%] top-[50%] w-[calc(100%-1rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] sm:rounded-lg',
+              'motion-safe:data-[state=open]:animate-dialog-in motion-safe:data-[state=closed]:animate-dialog-out',
+            ],
         className,
       )}
       {...props}

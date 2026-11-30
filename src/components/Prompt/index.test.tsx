@@ -7,17 +7,16 @@ const mockSave = jest.fn();
 const mockHidePrompt = jest.fn();
 
 jest.mock('../../useStore', () => ({
-  useStore: {
-    use: {
-      showPrompt: () => mockHidePrompt,
-      prompt: () => ({
+  useStoreValue: (key) =>
+    ({
+      showPrompt: mockHidePrompt,
+      prompt: {
         title: 'Edit link',
         initialValue: 'https://example.com',
         okCallback: mockSave,
         textInputProps: { required: true, 'aria-label': 'Link URL' },
-      }),
-    },
-  },
+      },
+    })[key],
 }));
 
 beforeEach(() => jest.clearAllMocks());

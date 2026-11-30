@@ -3,18 +3,21 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
-import { useStore } from '../../useStore';
+import { useStoreValue } from '../../useStore';
 import { ModalState } from '../../stores/appStore';
 
 interface ModalProps {
   modalProps?: ModalState;
+  deferBodyUntilOpen?: boolean;
 }
 
-function Modal({ modalProps }: ModalProps) {
-  const showModal = useStore.use.showModal();
-  const modal = useStore.use.modal();
+function Modal({ modalProps, deferBodyUntilOpen = false }: ModalProps) {
+  const showModal = useStoreValue('showModal');
+  const modal = useStoreValue('modal');
   const okRef = useRef<HTMLButtonElement>(null);
   const [shouldNotShowAgain, setShouldNotShowAgain] = useState(false);
+  const [dialogElement, setDialogElement] = useState<HTMLDivElement | null>(null);
+  const [bodyReady, setBodyReady] = useState(!deferBodyUntilOpen);
   const {
     body,
     title,
@@ -41,6 +44,24 @@ function Modal({ modalProps }: ModalProps) {
     }
   }, [isAlert]);
 
+  useEffect(() => {
+    if (!dialogElement || bodyReady) return;
+
+    const animations = dialogElement.getAnimations?.() ?? [];
+    if (animations.length === 0) {
+      setBodyReady(true);
+      return;
+    }
+
+    let mounted = true;
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (mounted) setBodyReady(true);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [dialogElement, bodyReady]);
+
   const onClose = () => {
     hideModal();
 
@@ -65,6 +86,7 @@ function Modal({ modalProps }: ModalProps) {
   return (
     <Dialog open={!!modal || !!modalProps} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        ref={deferBodyUntilOpen ? setDialogElement : undefined}
         className={`${getSizeClass()} max-h-[92vh] ${className}`}
         onInteractOutside={(ev) => {
           if (!isAlert) {
@@ -76,7 +98,13 @@ function Modal({ modalProps }: ModalProps) {
           <DialogTitle className="text-lg font-bold">{title || 'Quizmaster'}</DialogTitle>
         </DialogHeader>
         <div className={cn('max-h-[calc(100vh-250px)] overflow-auto pr-5', bodyClassName)}>
-          {body}
+          {bodyReady ? (
+            body
+          ) : (
+            <div role="status" className="grid h-full place-items-center text-sm text-muted-foreground">
+              Loading editor…
+            </div>
+          )}
           {!!doNotShowAgainKey && (
             <div className="mt-6 flex items-center gap-2">
               <Checkbox
@@ -101,7 +129,7 @@ function Modal({ modalProps }: ModalProps) {
               <Button
                 ref={okRef}
                 variant="filled"
-                disabled={disableOkButton}
+                disabled={disableOkButton || !bodyReady}
                 onClick={() => {
                   if (okCallback) {
                     okCallback();

@@ -1,3 +1,8 @@
+const dialogHidden = {
+  opacity: '0',
+  transform: 'translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.92)',
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -113,6 +118,12 @@ module.exports = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        'dialog-in': {
+          from: dialogHidden,
+        },
+        'dialog-out': {
+          to: dialogHidden,
+        },
         'border-roll': {
           '50%': {
             background: 'repeating-linear-gradient(45deg, var(--correct-color) 2%, var(--qm-primary) 4%)',
@@ -125,6 +136,8 @@ module.exports = {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'dialog-in': 'dialog-in 300ms ease-out',
+        'dialog-out': 'dialog-out 150ms ease-in',
         'border-roll': 'border-roll 0.5s linear infinite',
       },
     },

@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { useStore } from '../../useStore';
+import { useStore, useStoreValue } from '../../useStore';
 import ConfigureQuiz from './index';
 
 global.ResizeObserver = class {
@@ -11,7 +11,8 @@ global.ResizeObserver = class {
 };
 
 jest.mock('../../useStore', () => ({
-  useStore: Object.assign(jest.fn(), { use: { modal: () => null, showModal: () => jest.fn() } }),
+  useStore: jest.fn(),
+  useStoreValue: jest.fn(),
 }));
 jest.mock('../../helpers/track', () => ({ track: jest.fn() }));
 jest.mock('./QuestionsListPanel', () => ({ onAddQuestion, onEditQuestion, handleMoveQuestions, activeCategory }) => (
@@ -52,12 +53,16 @@ const exampleQuestion = {
 };
 
 function openQuiz(category, createOrUpdateQuiz = jest.fn(), quizId = '1') {
-  (useStore as unknown as jest.Mock).mockReturnValue({
+  const store = {
     getQuiz: jest.fn().mockResolvedValue({ name: 'Quiz under review', categories: [category].flat() }),
     sendBeaconPost: jest.fn(),
     createOrUpdateQuiz,
     showAlert: jest.fn(),
-  });
+    modal: null,
+    showModal: jest.fn(),
+  };
+  (useStore as unknown as jest.Mock).mockReturnValue(store);
+  (useStoreValue as jest.Mock).mockImplementation((key) => store[key]);
   render(
     <MemoryRouter>
       <Routes>
@@ -79,6 +84,39 @@ test.each([
   await user.click(await screen.findByRole('button', { name: `Back to ${destination}` }));
 
   expect(screen.getByRole('heading', { name: destination })).toBeVisible();
+});
+
+test('opens the question dialog before loading the editor', async () => {
+  let finishOpening: () => void;
+  const opening = new Promise<void>((resolve) => {
+    finishOpening = resolve;
+  });
+  const originalGetAnimations = Object.getOwnPropertyDescriptor(Element.prototype, 'getAnimations');
+  Object.defineProperty(Element.prototype, 'getAnimations', {
+    configurable: true,
+    value: () => [{ finished: opening }],
+  });
+
+  try {
+    openQuiz({ categoryId: 8, categoryName: 'General', questions: [] });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Add question' }));
+
+    expect(screen.getByRole('dialog', { name: 'Add new question' })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading editor');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.queryByText('Question editor')).not.toBeInTheDocument();
+
+    await act(async () => finishOpening());
+    expect(screen.getByText('Question editor')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  } finally {
+    if (originalGetAnimations) {
+      Object.defineProperty(Element.prototype, 'getAnimations', originalGetAnimations);
+    } else {
+      Reflect.deleteProperty(Element.prototype, 'getAnimations');
+    }
+  }
 });
 
 test('saves a new question once while the write is pending', async () => {
