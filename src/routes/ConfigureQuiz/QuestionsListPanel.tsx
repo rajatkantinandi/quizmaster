@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useDeferredValue } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import Icon from '../../components/Icon';
@@ -46,6 +46,9 @@ export default function QuestionsListPanel({
   });
   const { showAlert, showModal } = useStore();
   const questions = activeCategory?.questions || [];
+  const deferredCategoryIndex = useDeferredValue(activeCategoryIndex);
+  const isSwitchingCategory = deferredCategoryIndex !== activeCategoryIndex;
+  const visibleQuestions = isSwitchingCategory ? [] : questions;
   const activeCategoryName = activeCategory?.categoryName || '';
   const expandButtonLabel = expandedQuestionIndex === 'all' ? 'Collapse' : 'Expand';
 
@@ -86,6 +89,8 @@ export default function QuestionsListPanel({
   }
 
   function onQuestionSwap(data) {
+    if (isSwitchingCategory) return;
+
     const updatedQuestionIds = data.map((x) => x.questionId).join(',');
     const initialQuestionIds = questions.map((x) => x.questionId).join(',');
 
@@ -100,7 +105,10 @@ export default function QuestionsListPanel({
   }
 
   return (
-    <Card className="w-full min-w-0 max-w-[1300px] flex-1 bg-[var(--primary-card-bg)] px-3 py-5 text-foreground sm:px-6 lg:h-[calc(100vh-180px)] lg:overflow-auto">
+    <Card
+      aria-busy={isSwitchingCategory}
+      className="w-full min-w-0 max-w-[1300px] flex-1 bg-[var(--primary-card-bg)] px-3 py-5 text-foreground sm:px-6 lg:h-[calc(100vh-180px)] lg:overflow-auto"
+    >
       <div className="mb-[5px] flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-lg font-semibold">{activeCategoryName || 'Unnamed Category'}</h4>
         <div className="flex items-center gap-2">
@@ -108,6 +116,7 @@ export default function QuestionsListPanel({
             <Button
               size="sm"
               className="h-9 w-[150px] rounded-[10px] px-4 text-sm"
+              disabled={isSwitchingCategory}
               onClick={handleRearrangeQuestions}
             >
               Done
@@ -117,6 +126,7 @@ export default function QuestionsListPanel({
               <Button
                 size="sm"
                 className="h-9 rounded-[10px] border border-input bg-background px-3 text-sm text-foreground hover:bg-accent lg:mr-[5px] lg:min-w-[180px] lg:px-4"
+                disabled={isSwitchingCategory}
                 onClick={() => setExpandedQuestionIndex(expandedQuestionIndex === 'all' ? null : 'all')}
                 aria-label={`${expandButtonLabel} questions`}
                 leftIcon={<Icon name={expandedQuestionIndex === 'all' ? 'minus' : 'plus'} width={14} aria-hidden="true" />}
@@ -130,6 +140,7 @@ export default function QuestionsListPanel({
                 size="sm"
                 color="green"
                 className="h-9 rounded-[10px] px-3 text-sm lg:px-5"
+                disabled={isSwitchingCategory}
                 onClick={handleRearrangeQuestions}
                 aria-label="Rearrange questions"
               >
@@ -147,14 +158,15 @@ export default function QuestionsListPanel({
           "Done" button above, after rearranging them.
         </p>
       )}
+      {isSwitchingCategory && <p role="status">Loading questions…</p>}
       {/* @ts-expect-error - react-sortablejs types are incompatible with React 18/19 */}
       <ReactSortable
-        list={questions.map((item, idx) => ({ ...item, id: idx + 1, name: item.text }))}
+        list={visibleQuestions.map((item, idx) => ({ ...item, id: idx + 1, name: item.text }))}
         chosenClass="bg-[var(--dragging-question-bg)]"
         handle=".questionHandle"
         setList={onQuestionSwap}
       >
-        {questions.map((item, idx) => (
+        {visibleQuestions.map((item, idx) => (
           <QuestionView
             questionNum={idx + 1}
             question={item}
@@ -169,7 +181,7 @@ export default function QuestionsListPanel({
           />
         ))}
       </ReactSortable>
-      {!rearrangeMode && (
+      {!rearrangeMode && !isSwitchingCategory && (
         <Button className="mt-5" onClick={addQuestion} variant="default" leftIcon={<Icon name="plus" width={18} />}>
           Add Question
         </Button>
