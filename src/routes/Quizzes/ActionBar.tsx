@@ -1,11 +1,10 @@
-import { Button, Group, Select } from '@mantine/core';
-import classNames from 'classnames';
+import { Button } from '@/components/ui/button';
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
 import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon';
 import ImportQuizzesButton from '../../components/ImportQuizzesButton';
 import { Quiz } from '../../types';
 import { useStore } from '../../useStore';
-import styles from './styles.module.css';
 
 type Props = {
   quizzes: Quiz[];
@@ -73,96 +72,33 @@ export default function ActionBar({ quizzes }: Props) {
     });
   }
 
-  // function handlePublishQuizzes() {
-  //   if (quizzes.some((quiz) => !quiz.isDraft && !quiz.isPublished)) {
-  //     setQuizzesSelectorState({
-  //       action: 'publish',
-  //       message: 'Select quizzes to publish',
-  //       show: true,
-  //       selectedQuizzes: [],
-  //       onNextClick: (selectedQuizzes) => {
-  //         showModal({
-  //           title: 'Publish Quizzes',
-  //           body: (
-  //             <>
-  //               <p>Are you sure you want to publish following quizzes ?</p>
-  //               <ol>
-  //                 {selectedQuizzes.map((quizId) => (
-  //                   <li key={quizId}>{quizzes.find((quiz) => quiz.quizId === quizId)?.name}</li>
-  //                 ))}
-  //               </ol>
-  //             </>
-  //           ),
-  //           okCallback: async () => {
-  //             await publishQuizzes(selectedQuizzes);
-  //             setQuizzesSelectorState({
-  //               action: '',
-  //               message: '',
-  //               show: false,
-  //               selectedQuizzes: [],
-  //             });
-  //           },
-  //           cancelCallback: () => {
-  //             setQuizzesSelectorState({
-  //               action: '',
-  //               message: '',
-  //               show: false,
-  //               selectedQuizzes: [],
-  //             });
-  //           },
-  //           okText: 'Publish Quizzes',
-  //           cancelText: 'Cancel',
-  //         });
-  //       },
-  //       onCancelClick: () => {
-  //         setQuizzesSelectorState({
-  //           action: '',
-  //           message: '',
-  //           show: false,
-  //           selectedQuizzes: [],
-  //         });
-  //       },
-  //     });
-  //   } else {
-  //     showAlert({
-  //       message: 'No quiz to publish. Please complete the quizzes before publish if they are in draft state.',
-  //       type: 'info',
-  //     });
-  //   }
-  // }
-
   return (
-    <Group className={styles.pageTitleWrapper} spacing={25} mt="md" mb="lg">
-      <ImportQuizzesButton />
-      <Button
-        onClick={handleDeleteQuizzes}
-        className={classNames('noTextOnSmallScreen', styles.deleteButton)}
-        title="Delete Quizzes"
-        leftIcon={<Icon color="white" width="16" name="trash" />}>
-        Delete Quizzes
-      </Button>
-      {/* TODO: enable publish button when we have backend */}
-      {/* <Button
-        onClick={handlePublishQuizzes}
-        className={styles.publishQuiz}
-        leftIcon={<Icon color="white" width="16" name="publish" />}>
-        Publish Quizzes
-      </Button> */}
-      <Select
-        placeholder="Sort by"
-        className={styles.sort}
-        onChange={(val) => setSortBy(val || DEFAULT_SORT_BY)}
-        data={[
-          { value: 'recency', label: 'Recently Updated' },
-          { value: 'createDate', label: 'Create Date' },
-          { value: 'name', label: 'Name' },
-        ]}
-        icon={<Icon width="16" name="sort" />}
-        value={sortBy}
-        transition="pop-top-left"
-        transitionDuration={100}
-        transitionTimingFunction="ease"
-      />
-    </Group>
+    <div className="mb-5 mt-2 flex items-center justify-between gap-2 sm:flex-wrap sm:gap-4">
+      <Select value={sortBy} onValueChange={(val) => setSortBy(val || DEFAULT_SORT_BY)}>
+        <SelectTrigger aria-label="Sort my quizzes" className="min-w-0 max-w-[190px] gap-2 [&>svg]:shrink-0">
+          <div className="flex min-w-0 items-center gap-2 [&>span]:truncate">
+            <Icon width="16" name="sort" className="shrink-0" aria-hidden="true" />
+            <SelectValue placeholder="Sort by" />
+          </div>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="recency">Recently Updated</SelectItem>
+          <SelectItem value="createDate">Create Date</SelectItem>
+          <SelectItem value="name">Name</SelectItem>
+        </SelectContent>
+      </Select>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <ImportQuizzesButton compactOnMobile />
+        <Button
+          onClick={handleDeleteQuizzes}
+          color="red"
+          title="Delete Quizzes"
+          className="gap-2 max-sm:w-10 max-sm:px-0"
+        >
+          <Icon color="currentColor" width={18} height={18} name="trash" aria-hidden="true" />
+          <span className="max-sm:sr-only">Delete Quizzes</span>
+        </Button>
+      </div>
+    </div>
   );
 }

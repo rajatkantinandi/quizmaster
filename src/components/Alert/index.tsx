@@ -1,44 +1,48 @@
 import React, { useEffect } from 'react';
-import { Alert as MTAlert, Text } from '@mantine/core';
+import { Alert as ShadcnAlert, AlertTitle } from '@/components/ui/alert';
 import { useStore } from '../../useStore';
-import styles from './styles.module.css';
 
 function Alert() {
   const { showAlert, alert } = useStore();
-  const { message, type = 'info', autoClose = true, callback } = alert || {};
+  const { message, type = 'info' } = alert || {};
 
   useEffect(() => {
-    if (autoClose) {
-      setTimeout(() => {
+    if (alert && alert.autoClose !== false) {
+      const timer = setTimeout(() => {
         showAlert(null);
-
-        if (callback) {
-          callback();
-        }
+        alert.callback?.();
       }, 4000);
+      return () => clearTimeout(timer);
     }
-  });
+  }, [alert, showAlert]);
 
-  function getColor(): string {
+  function getAlertClass() {
     switch (type) {
       case 'success':
-        return 'green';
+        return 'border-transparent bg-success text-on-solid';
       case 'error':
-        return 'red';
+        return 'border-transparent bg-destructive text-destructive-foreground';
       case 'warning':
-        return 'yellow';
+        return 'border-transparent bg-warning text-warning-foreground';
       default:
-        return '';
+        return 'border-transparent bg-primary text-primary-foreground';
     }
   }
 
+  if (!message) return null;
+
   return (
-    <div className={styles.alertWrapper}>
-      <MTAlert withCloseButton closeButtonLabel="Close" variant="filled" color={getColor()}>
-        <Text weight="bold" size="md">
-          {message}
-        </Text>
-      </MTAlert>
+    <div className="fixed inset-x-0 top-0 z-[500] mx-auto w-full max-w-xl px-3 py-2.5">
+      <ShadcnAlert className={`shadow-lg ${getAlertClass()}`}>
+        <AlertTitle className="pr-8 font-bold">{message}</AlertTitle>
+        <button
+          aria-label="Close alert"
+          className="absolute right-3 top-3 text-2xl leading-none text-current opacity-90 transition-opacity hover:opacity-100"
+          onClick={() => showAlert(null)}
+          type="button">
+          ×
+        </button>
+      </ShadcnAlert>
     </div>
   );
 }

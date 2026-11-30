@@ -1,71 +1,56 @@
-import React, { useEffect, useRef, useState } from 'react';
-import styles from './styles.module.css';
-import { Title, Card, Button, Group, Text } from '@mantine/core';
+import React, { useDeferredValue } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import Icon from '../../components/Icon';
-import QuestionEdit from '../../components/QuestionEdit';
 import QuestionView from '../../components/QuestionView';
 import { Control, useFieldArray } from 'react-hook-form';
-import { getEmptyQuestion } from '../../helpers';
 import { useStore } from '../../useStore';
-import { Question, Quiz } from '../../types';
+import { Category, Question } from '../../types';
 import { ReactSortable } from 'react-sortablejs';
-import Modal from '../../components/Modal';
+import type { ConfigureQuizFormValues } from './index';
 
 type Props = {
-  activeCategoryName: string;
-  questions: Question[];
+  activeCategory?: Category;
   activeCategoryIndex: number;
-  control: Control<any, any>;
+  control: Control<ConfigureQuizFormValues>;
   expandedQuestionIndex: number | null | 'all';
   activeQuestionIndex: number | null;
-  activeCategoryId?: number;
   setActiveQuestionIndex: (idx: number | null) => void;
   isValidQuestion: (question: Question) => boolean;
   setExpandedQuestionIndex: (idx: number | null | 'all') => void;
-  quizId: string;
-  updateQuizData: () => void;
   handleRearrangeQuestions: () => void;
   rearrangeMode: boolean;
-  handleMoveQuestions: Function;
-  isPreview: boolean;
+  handleMoveQuestions: (questionId: Question['questionId']) => void;
+  onAddQuestion: () => void;
+  onEditQuestion: (idx: number) => void;
 };
 
 export default function QuestionsListPanel({
-  activeCategoryName,
-  questions,
+  activeCategory,
   activeCategoryIndex,
   control,
   expandedQuestionIndex,
   activeQuestionIndex,
-  activeCategoryId,
   setActiveQuestionIndex,
   isValidQuestion,
   setExpandedQuestionIndex,
-  quizId,
-  updateQuizData,
   handleRearrangeQuestions,
   rearrangeMode,
   handleMoveQuestions,
-  isPreview,
+  onAddQuestion,
+  onEditQuestion,
 }: Props) {
-  const {
-    append,
-    remove,
-    update: updateQuestionData,
-    replace,
-  } = useFieldArray({
+  const { remove, replace } = useFieldArray({
     control,
-    name: `categories[${activeCategoryIndex}].questions`,
+    name: `categories.${activeCategoryIndex}.questions` as const,
   });
-  const { getQuiz, showAlert, showModal } = useStore();
-  const questionEditRef = useRef<HTMLFormElement>();
-  const [isAddingQuestion, setIsAddingQuestion] = useState(false);
-
-  useEffect(() => {
-    if (!activeQuestionIndex) {
-      setIsAddingQuestion(false); // When edit mode is closed, reset isAddingQuestion
-    }
-  }, [activeQuestionIndex]);
+  const { showAlert, showModal } = useStore();
+  const questions = activeCategory?.questions || [];
+  const deferredCategoryIndex = useDeferredValue(activeCategoryIndex);
+  const isSwitchingCategory = deferredCategoryIndex !== activeCategoryIndex;
+  const visibleQuestions = isSwitchingCategory ? [] : questions;
+  const activeCategoryName = activeCategory?.categoryName || '';
+  const expandButtonLabel = expandedQuestionIndex === 'all' ? 'Collapse' : 'Expand';
 
   const addQuestion = () => {
     if (!activeCategoryName) {
@@ -76,15 +61,10 @@ export default function QuestionsListPanel({
       return;
     }
 
-    const question = getEmptyQuestion(activeCategoryId!);
-    append(question);
-    setActiveQuestionIndex(questions.length);
-    setExpandedQuestionIndex(null);
-    setIsAddingQuestion(true);
+    onAddQuestion();
   };
 
-  function handleDeleteQuestion(ev, index: number) {
-    ev.stopPropagation();
+  function handleDeleteQuestion(index: number) {
     const question = questions[index];
 
     if (isValidQuestion(question)) {
@@ -108,41 +88,14 @@ export default function QuestionsListPanel({
     }
   }
 
-  const resetQuestion = () => {
-    if (activeQuestionIndex !== null && activeQuestionIndex >= 0) {
-      getQuiz(quizId, isPreview).then((quiz: Quiz) => {
-        const originalQuestion = (quiz.categories[activeCategoryIndex]?.questions || [])[activeQuestionIndex];
-
-        if (originalQuestion && originalQuestion.categoryId) {
-          updateQuestionData(activeQuestionIndex, originalQuestion);
-        } else {
-          remove(activeQuestionIndex);
-        }
-
-        setActiveQuestionIndex(null);
-      });
-    }
-  };
-
-  async function handleSaveQuestion(idx, question) {
-    updateQuestionData(idx, question);
-    await updateQuizData();
-    setActiveQuestionIndex(null);
-    setExpandedQuestionIndex(idx);
-
-    showAlert({
-      message: 'Question has been saved successfully.',
-      type: 'success',
-    });
-  }
-
   function onQuestionSwap(data) {
+    if (isSwitchingCategory) return;
+
     const updatedQuestionIds = data.map((x) => x.questionId).join(',');
     const initialQuestionIds = questions.map((x) => x.questionId).join(',');
 
     if (initialQuestionIds !== updatedQuestionIds) {
       replace(
-        // Remove id required for react sortable before updating questions state
         data.map((x) => {
           delete x.id;
           return x;
@@ -152,84 +105,84 @@ export default function QuestionsListPanel({
   }
 
   return (
-    <Card shadow="sm" withBorder className={`fullHeight primaryCard ${styles.questionsListPanel}`}>
-      <Group position="apart" align="center" mb="md">
-        <Title order={4}>{activeCategoryName || 'Unnamed Category'}</Title>
-        <div className="flex alignCenter">
+    <Card
+      aria-busy={isSwitchingCategory}
+      className="w-full min-w-0 max-w-[1300px] flex-1 bg-[var(--primary-card-bg)] px-3 py-5 text-foreground sm:px-6 lg:h-[calc(100vh-180px)] lg:overflow-auto"
+    >
+      <div className="mb-[5px] flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-lg font-semibold">{activeCategoryName || 'Unnamed Category'}</h4>
+        <div className="flex items-center gap-2">
           {rearrangeMode ? (
-            <Button size="sm" style={{ width: 130 }} color="teal" onClick={handleRearrangeQuestions}>
+            <Button
+              size="sm"
+              className="h-9 w-[150px] rounded-[10px] px-4 text-sm"
+              disabled={isSwitchingCategory}
+              onClick={handleRearrangeQuestions}
+            >
               Done
             </Button>
           ) : (
             <>
               <Button
-                size="xs"
-                mr="md"
-                variant="white"
-                color="dark"
-                miw={170}
+                size="sm"
+                className="h-9 rounded-[10px] border border-input bg-background px-3 text-sm text-foreground hover:bg-accent lg:mr-[5px] lg:min-w-[180px] lg:px-4"
+                disabled={isSwitchingCategory}
                 onClick={() => setExpandedQuestionIndex(expandedQuestionIndex === 'all' ? null : 'all')}
-                leftIcon={<Icon name={expandedQuestionIndex === 'all' ? 'minus' : 'plus'} width={14} />}>
-                {expandedQuestionIndex === 'all' ? 'Collapse' : 'Expand'} questions
+                aria-label={`${expandButtonLabel} questions`}
+                leftIcon={<Icon name={expandedQuestionIndex === 'all' ? 'minus' : 'plus'} width={14} aria-hidden="true" />}
+              >
+                <span>
+                  {expandButtonLabel}
+                  <span className="hidden lg:inline"> questions</span>
+                </span>
               </Button>
-              <Button size="xs" color="green" onClick={handleRearrangeQuestions}>
-                Rearrange Questions
+              <Button
+                size="sm"
+                color="green"
+                className="h-9 rounded-[10px] px-3 text-sm lg:px-5"
+                disabled={isSwitchingCategory}
+                onClick={handleRearrangeQuestions}
+                aria-label="Rearrange questions"
+              >
+                <span>
+                  Rearrange<span className="hidden lg:inline"> Questions</span>
+                </span>
               </Button>
             </>
           )}
         </div>
-      </Group>
+      </div>
       {rearrangeMode && (
-        <Text mb="md">
+        <p className="mb-[5px]">
           Drag the questions using the drag handle on the right corner of each question to rearrange them. Click the
           "Done" button above, after rearranging them.
-        </Text>
+        </p>
       )}
+      {isSwitchingCategory && <p role="status">Loading questions…</p>}
+      {/* @ts-expect-error - react-sortablejs types are incompatible with React 18/19 */}
       <ReactSortable
-        list={questions.map((item, idx) => ({ ...item, id: idx + 1, name: item.text }))}
-        chosenClass={styles.chosenStyle}
+        list={visibleQuestions.map((item, idx) => ({ ...item, id: idx + 1, name: item.text }))}
+        chosenClass="bg-[var(--dragging-question-bg)]"
         handle=".questionHandle"
-        setList={onQuestionSwap}>
-        {questions.map((item: any, idx) => (
+        setList={onQuestionSwap}
+      >
+        {visibleQuestions.map((item, idx) => (
           <QuestionView
             questionNum={idx + 1}
             question={item}
             key={item.questionId}
             isValidQuestion={isValidQuestion(item)}
-            setActiveQuestion={(ev) => {
-              ev.stopPropagation();
-              setActiveQuestionIndex(idx);
-            }}
-            deleteQuestion={(ev) => handleDeleteQuestion(ev, idx)}
+            editQuestion={() => onEditQuestion(idx)}
+            deleteQuestion={() => handleDeleteQuestion(idx)}
             isExpanded={expandedQuestionIndex === 'all' || expandedQuestionIndex === idx}
-            setExpandedQuestionIndex={setExpandedQuestionIndex}
+            onExpandedChange={(isExpanded) => setExpandedQuestionIndex(isExpanded ? idx : null)}
             rearrangeMode={rearrangeMode}
-            handleMoveQuestions={handleMoveQuestions}
+            moveQuestion={() => handleMoveQuestions(item.questionId)}
           />
         ))}
       </ReactSortable>
-      {typeof activeQuestionIndex === 'number' && !!questions[activeQuestionIndex] && (
-        <Modal
-          modalProps={{
-            title: isAddingQuestion ? 'Add new question' : 'Edit question',
-            body: (
-              <QuestionEdit
-                questionNum={activeQuestionIndex + 1}
-                question={questions[activeQuestionIndex]}
-                saveQuestion={(data) => handleSaveQuestion(activeQuestionIndex, data)}
-                ref={questionEditRef}
-              />
-            ),
-            okText: 'Save',
-            size: 'xl',
-            cancelCallback: resetQuestion,
-            okCallback: () => questionEditRef.current?.requestSubmit(),
-            closeOnOkClick: false,
-          }}
-        />
-      )}
-      {!rearrangeMode && (
-        <Button mt="xl" onClick={addQuestion} variant="default" leftIcon={<Icon name="plus" width={18} />}>
+      {!rearrangeMode && !isSwitchingCategory && (
+        <Button className="mt-5" onClick={addQuestion} variant="default" leftIcon={<Icon name="plus" width={18} />}>
           Add Question
         </Button>
       )}

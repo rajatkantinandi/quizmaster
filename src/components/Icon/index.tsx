@@ -22,10 +22,10 @@ function Icon({
   name,
   width = 26,
   height = 26,
-  color = 'var(--qm-primary)',
+  color = 'var(--icon-fill, var(--qm-primary))',
   className = '',
   ...rest
-}: IconProps): JSX.Element {
+}: IconProps): React.JSX.Element {
   const IconComponent = icons[name];
 
   return <IconComponent width={width} height={height} fill={color} className={className} {...rest} />;

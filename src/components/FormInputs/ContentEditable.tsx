@@ -1,4 +1,3 @@
-import React from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -6,7 +5,8 @@ import Image from '@tiptap/extension-image';
 import Underline from '@tiptap/extension-underline';
 import Iframe from '../../helpers/TipTapIframe';
 import EditorToolbar from './EditorToolbar';
-import classNames from 'classnames';
+import { richTextClasses } from '@/lib/rich-text';
+import { cn } from '@/lib/utils';
 
 type Props = {
   autofocus?: boolean;
@@ -16,6 +16,15 @@ type Props = {
   label: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  id: string;
+};
+
+const editorMinHeightClasses = {
+  xs: '',
+  sm: 'min-h-20 sm:min-h-[100px]',
+  md: 'min-h-[150px]',
+  lg: 'min-h-[250px]',
+  xl: 'min-h-[350px]',
 };
 
 export default function ContentEditable({
@@ -26,6 +35,7 @@ export default function ContentEditable({
   size = 'sm',
   className,
   disabled,
+  id,
 }: Props) {
   const editor = useEditor({
     extensions: [
@@ -49,22 +59,30 @@ export default function ContentEditable({
       Iframe,
     ],
     content: value,
+    editable: !disabled,
+    editorProps: {
+      attributes: {
+        class: cn(
+          richTextClasses,
+          'block max-h-[400px] overflow-auto border border-input bg-input-bg px-2 pb-2 pt-10 dark:border-muted-foreground dark:bg-background sm:px-[15px] sm:pb-2.5 sm:pt-[50px]',
+          editorMinHeightClasses[size],
+        ),
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-labelledby': `${id}-label`,
+      },
+    },
     enableCoreExtensions: true,
     autofocus,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },
   });
-  const [isFocussed, setIsFocussed] = React.useState(false);
-
   return (
-    <div
-      className={classNames('grow relative', className)}
-      onFocus={() => setIsFocussed(true)}
-      onBlur={() => setIsFocussed(false)}>
-      <label>{label}</label>
-      {!!editor && <EditorToolbar editor={editor} isFocussed={isFocussed} />}
-      <EditorContent editor={editor} className={`${size}Editor`} disabled={disabled} />
+    <div className={cn('relative min-w-0 flex-1', className)}>
+      <div id={`${id}-label`}>{label}</div>
+      {!!editor && <EditorToolbar editor={editor} />}
+      <EditorContent editor={editor} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { TextInputProps } from '@mantine/core';
+import React from 'react';
 
 export const getAppStore = (set: Function, get: Function) => ({
   modal: null,
@@ -91,6 +91,7 @@ export interface ModalState {
   okText?: string;
   okCallback?: Function;
   className?: string;
+  bodyClassName?: string;
   cancelText?: string;
   cancelCallback?: Function;
   size?: 'mini' | 'tiny' | 'small' | 'large' | '70%' | '100%' | 'xl' | number;
@@ -110,7 +111,7 @@ export interface AlertState {
 export interface PromptState {
   title: string;
   initialValue?: string;
-  textInputProps?: TextInputProps;
+  textInputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   okText?: string;
   okCallback?: (value: string) => Promise<void> | void;
   className?: string;

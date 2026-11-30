@@ -1,14 +1,14 @@
+import { cn } from '@/lib/utils';
 import { ChainedCommands, Editor } from '@tiptap/react';
 import React, { useCallback, useMemo, useState } from 'react';
 import { isValidUrl } from '../../helpers/url';
 import { getEmbedUrlFromURL } from '../../helpers/video';
-import { useStore } from '../../useStore';
+import { useStoreValue } from '../../useStore';
 import Icon from '../Icon';
 import ImageUploadModal from './ImageUploadModal';
 
 type Props = {
   editor: Editor;
-  isFocussed: boolean;
 };
 
 type ButtonParams = {
@@ -20,9 +20,9 @@ type ButtonParams = {
   onPress?: () => void;
 };
 
-export default function EditorToolbar({ editor, isFocussed }: Props) {
-  const showPrompt = useStore.use.showPrompt();
-  const showAlert = useStore.use.showAlert();
+export default function EditorToolbar({ editor }: Props) {
+  const showPrompt = useStoreValue('showPrompt');
+  const showAlert = useStoreValue('showAlert');
   const [showImageUploadModal, setShowImageUploadModal] = useState(false);
   const handleLink = useCallback(() => {
     const previousUrl = editor.getAttributes('link').href;
@@ -146,7 +146,7 @@ export default function EditorToolbar({ editor, isFocussed }: Props) {
 
   return (
     <>
-      <div className="editor-toolbar" style={{ opacity: isFocussed ? 1 : 0.3 }}>
+      <div className="absolute z-[2] m-px flex w-[calc(100%-2px)] items-stretch overflow-auto bg-[var(--off-white)] p-1 sm:p-[5px]">
         {BUTTONS.map((props) => (
           <EditorButton editor={editor} {...props} key={props.title || props.actionName} />
         ))}
@@ -176,7 +176,13 @@ function EditorButton({ editor, children, commandName, actionName, actionParams,
       title={title || actionName}
       onClick={() => (commandName ? (editor.chain().focus()[commandName] as any)(actionParams).run() : onPress?.())}
       disabled={commandName ? !(editor.can().chain().focus() as any)[commandName](actionParams).run() : false}
-      className={actionName && editor.isActive(actionName, actionParams) ? 'active' : ''}>
+      className={cn(
+        'ml-0.5 min-w-5 shrink-0 rounded-[5px] border border-[var(--border-gray)] bg-[var(--off-white)] text-primary disabled:bg-[var(--border-gray)] disabled:opacity-60 max-sm:grid max-sm:size-6 max-sm:place-items-center max-sm:text-xs max-sm:[&_svg]:size-3.5 sm:px-[5px] sm:py-0.5',
+        actionName &&
+          editor.isActive(actionName, actionParams) &&
+          'bg-neutral-action text-on-solid [&_svg]:fill-on-solid',
+      )}
+    >
       {children}
     </button>
   );

@@ -1,17 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Title,
-  Divider,
-  Button,
-  ActionIcon,
-  Text,
-  Checkbox,
-  Grid,
-  Group,
-  Container,
-  Select,
-  Alert,
-} from '@mantine/core';
+import { Info } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 import { useStore } from '../../useStore';
 import { useForm, FieldValues, useFieldArray } from 'react-hook-form';
 import { FormInput } from '../../components/FormInputs';
@@ -19,12 +12,11 @@ import { useNavigate } from 'react-router';
 import { Team } from '../../types';
 import { getEmptyTeam } from '../../helpers';
 import TeamGenerator from '../../components/TeamGenerator';
-import { Helmet } from 'react-helmet';
 import Icon from '../../components/Icon';
-import styles from './styles.module.css';
-import classNames from 'classnames';
+import { cn } from '@/lib/utils';
 import { TrackingEvent } from '../../constants';
 import { track } from '../../helpers/track';
+import PageLoader from '@/components/PageLoader';
 
 interface DefaultValue {
   teams: Team[];
@@ -59,6 +51,7 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
   const { teams, timeLimit, selectionTimeLimit, isQuestionPointsHidden, negativePointsMultiplier, mode, players } =
     watch();
   const { getQuiz, addGame, showModal } = useStore();
+  const hasTooFewQuestions = numOfQuestions !== null && teams.length > numOfQuestions;
 
   useEffect(() => {
     getQuiz(quizId, false).then((x) => {
@@ -66,7 +59,8 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
       setNumOfCategories(x.categories.length);
       setNumOfQuestions(x.categories.reduce((acc, category) => acc + category.questions.length, 0));
     });
-  }, [getQuiz, quizId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizId]);
 
   async function handleGameConfig(data: FieldValues) {
     if (numOfQuestions === null || data.teams.length > numOfQuestions) {
@@ -119,13 +113,12 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
           createTeams={({ teams, players, mode }) => {
             setValue('players', players);
             setValue('mode', mode);
-            replace([]); // Removing empty teams data
             replace(
               teams.map((x) => ({
                 ...getEmptyTeam(),
                 ...x,
               })),
-            ); // Adding new teams data
+            );
             showModal(null);
 
             track(TrackingEvent.USED_RANDOM_TEAM_GENERATOR, {
@@ -154,154 +147,152 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
   const shouldBeMoreThanZero = (value: number) => {
     return value === null || value > 0 || 'Should be more than 0';
   };
+  const hasNegativePoints = negativePointsMultiplier !== 0;
+
+  if (!quizName) {
+    return <PageLoader />;
+  }
 
   return (
-    <Grid columns={12}>
-      <Helmet>
-        <title>Create Game</title>
-      </Helmet>
-      <div className={classNames('fullWidth', styles.scrollable)}>
-        <Grid.Col lg={6} md={8} sm={10} px="lg" mx="lg" mb="xl">
-          {quizName && (
-            <Title order={2} mb="xl">
-              Configure game for {quizName}
-            </Title>
-          )}
-          <form onSubmit={handleSubmit(handleGameConfig)}>
-            <Title order={4}>Team names</Title>
-            {fields.map((team, idx) => (
-              <Group position="left" grow key={idx} className={styles.teamInputWrapper}>
-                <Text weight="bold" className={styles.teamInputCount}>
-                  {idx + 1}.
-                </Text>
-                <FormInput
-                  name={`teams.${idx}.name`}
-                  id={`teams.${idx}.name`}
-                  rules={{ required: 'Please enter team name' }}
-                  type="text"
-                  variant="filled"
-                  placeholder="Enter team name"
-                  className={classNames({
-                    [styles.teamInput]: true,
-                    [styles.inputWithPlayerNames]: mode === 'automatic',
-                  })}
-                  size="md"
-                  control={control}
-                  my="md"
-                />
-                {mode === 'automatic' && (
-                  <Text color="dimmed" size="sm" className={styles.playerNames}>
-                    {players[idx]}
-                  </Text>
-                )}
-                {fields.length > 2 ? (
-                  <ActionIcon
-                    aria-label={`Remove team ${idx + 1}`}
-                    variant="transparent"
-                    className={styles.teamInputCount}
-                    onClick={() => remove(idx)}>
-                    <Icon width={20} name="trash" />
-                  </ActionIcon>
-                ) : (
-                  <div className={styles.teamInputCount}></div>
-                )}
-              </Group>
-            ))}
-            <Container my="xl">
-              {mode !== 'automatic' && (
-                <>
-                  <Button
-                    mt="xl"
-                    onClick={() => append(getEmptyTeam())}
-                    className={styles.button}
-                    variant="default"
-                    leftIcon={<Icon name="plus" width={18} />}>
-                    Add team
-                  </Button>
-                  <Divider
-                    my="xl"
-                    labelProps={{ weight: 'bold', size: 'md' }}
-                    label="OR"
-                    labelPosition="center"
-                    color="black"
-                  />
-                </>
-              )}
-              <Button
+    <div className="w-full px-1 pb-36 pt-4 sm:px-6">
+      <div className="w-full max-w-[980px]">
+        <h2 id="configure-game-heading" className="mb-5 flex items-end pb-2.5 text-2xl font-bold">
+          Configure game for {quizName}
+        </h2>
+        <form
+          aria-labelledby="configure-game-heading"
+          onSubmit={handleSubmit(handleGameConfig)}
+          className="flex flex-col max-w-[860px] gap-4"
+        >
+          <h4 className="text-lg font-semibold">Team names</h4>
+          {fields.map((team, idx) => (
+            <div className="relative mb-[5px] flex flex-1 items-center gap-4" key={team.id}>
+              <span className="max-w-[25px] font-bold">{idx + 1}.</span>
+              <FormInput
+                name={`teams.${idx}.name`}
+                id={`teams.${idx}.name`}
+                rules={{ required: 'Please enter team name' }}
+                type="text"
                 variant="filled"
-                className={styles.button}
-                leftIcon={<Icon color="white" name="randomTeam" width={20} />}
-                onClick={showTeamGenerator}>
-                Random team generator
-              </Button>
-            </Container>
-            <Title pt="xl" mb="sm" order={4}>
-              Points
-            </Title>
+                aria-label={`Team ${idx + 1} name`}
+                placeholder="Enter team name"
+                className={cn('max-w-full', {
+                  '[&_input]:h-[60px] [&_input]:pb-[15px]': mode === 'automatic',
+                })}
+                size="md"
+                control={control}
+                my="md"
+              />
+              {mode === 'automatic' && (
+                <span className="absolute bottom-[5px] left-[45px] text-sm text-muted-foreground">{players[idx]}</span>
+              )}
+              {fields.length > 2 ? (
+                <Button
+                  aria-label={`Remove team ${idx + 1}`}
+                  size="icon"
+                  variant="ghost"
+                  className="w-[25px]"
+                  onClick={() => remove(idx)}
+                >
+                  <Icon width={20} name="trash" />
+                </Button>
+              ) : (
+                <div className="w-[25px]"></div>
+              )}
+            </div>
+          ))}
+          <div className="my-5 flex max-w-[860px] items-center justify-center gap-2 sm:flex-col sm:gap-0">
+            {mode !== 'automatic' && (
+              <>
+                <Button
+                  onClick={() => append(getEmptyTeam())}
+                  className="rounded-[10px] px-3 sm:w-[70%] sm:px-4"
+                  variant="default"
+                  leftIcon={<Icon name="plus" width={18} aria-hidden="true" />}
+                >
+                  Add team
+                </Button>
+                <Separator className="mt-5 hidden sm:block" />
+                <p className="mb-2.5 hidden text-center text-lg font-bold sm:block">OR</p>
+              </>
+            )}
+            <Button
+              variant="filled"
+              className="rounded-[10px] px-3 sm:w-[70%] sm:px-4"
+              leftIcon={<Icon color="currentColor" name="randomTeam" width={20} aria-hidden="true" />}
+              onClick={showTeamGenerator}
+            >
+              <span className="sm:hidden">Random teams</span>
+              <span className="hidden sm:inline">Random team generator</span>
+            </Button>
+          </div>
+          {hasTooFewQuestions && (
+            <Alert className="border-primary bg-primary/10">
+              <Info className="h-5 w-5" aria-hidden="true" />
+              <AlertTitle>Not enough questions</AlertTitle>
+              <AlertDescription>
+                This quiz has fewer questions ({numOfQuestions}) than teams ({teams.length}). Add questions or use fewer
+                teams so each team can answer the same number of questions.
+              </AlertDescription>
+            </Alert>
+          )}
+          <h4 className="text-lg font-semibold pt-5 mb-0.5">Points</h4>
+          <div className="flex items-center gap-2 mb-5">
             <Checkbox
-              radius="xl"
-              size="md"
-              mb="xl"
-              ml="md"
-              name="isQuestionPointsHidden"
+              id="isQuestionPointsHidden"
+              aria-label="Hide points until the question is revealed"
               checked={isQuestionPointsHidden}
-              label="Hide points until the question is revealed"
-              onChange={() => {
+              onCheckedChange={() => {
                 setValue('isQuestionPointsHidden', !isQuestionPointsHidden);
               }}
             />
-            <Group position="apart" mb="xl">
+            <label htmlFor="isQuestionPointsHidden">Hide points until the question is revealed</label>
+          </div>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
               <Checkbox
-                radius="xl"
-                size="md"
-                mb="xs"
-                ml="md"
-                label="Allow negative points for incorrect response"
-                checked={negativePointsMultiplier !== 0}
-                onChange={() => {
-                  if (negativePointsMultiplier === 0) {
-                    setValue('negativePointsMultiplier', -0.25);
-                  } else {
-                    setValue('negativePointsMultiplier', 0);
-                  }
-                }}
-              />
-              <Select
-                placeholder="Negative points"
-                data={[
-                  {
-                    value: '-0.25',
-                    label: '1/4 of question points',
-                  },
-                  {
-                    value: '-0.33',
-                    label: '1/3 of question points',
-                  },
-                  {
-                    value: '-0.5',
-                    label: '1/2 of question points',
-                  },
-                ]}
-                value={negativePointsMultiplier.toString()}
                 id="negativePointsMultiplier"
-                disabled={negativePointsMultiplier === 0}
-                onChange={(value) => {
-                  setValue('negativePointsMultiplier', parseFloat(value || '-0.25'));
+                aria-label="Allow negative points for incorrect response"
+                checked={hasNegativePoints}
+                onCheckedChange={(checked) => {
+                  setValue('negativePointsMultiplier', checked === true ? -0.25 : 0, {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                  });
                 }}
               />
-            </Group>
-            <Title pt="xl" mb="sm" order={4}>
-              Time limits
-            </Title>
-            <Group position="apart" mb="xl">
+              <label htmlFor="negativePointsMultiplier">Allow negative points for incorrect response</label>
+            </div>
+            <div className="w-full max-w-[220px]">
+              <Select
+                value={hasNegativePoints ? negativePointsMultiplier.toString() : undefined}
+                onValueChange={(value) => {
+                  setValue('negativePointsMultiplier', parseFloat(value || '-0.25'), {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                  });
+                }}
+                disabled={!hasNegativePoints}
+              >
+                <SelectTrigger aria-label="Negative points per incorrect answer">
+                  <SelectValue placeholder="Negative points" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="-0.25">1/4 of question points</SelectItem>
+                  <SelectItem value="-0.33">1/3 of question points</SelectItem>
+                  <SelectItem value="-0.5">1/2 of question points</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <h4 className="text-lg font-semibold pt-5 mb-0.5">Time limits</h4>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
               <Checkbox
-                radius="xl"
-                size="md"
-                mb="xs"
-                ml="md"
-                label="Time limit per question (in seconds)"
+                id="enable-time-limit"
+                aria-label="Enable time limit per question"
                 checked={timeLimit !== null}
-                onChange={() => {
+                onCheckedChange={() => {
                   if (timeLimit === null) {
                     setValue('timeLimit', 30);
                   } else {
@@ -309,28 +300,29 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                   }
                 }}
               />
-              <FormInput
-                name="timeLimit"
-                id="timeLimit"
-                disabled={timeLimit === null}
-                rules={{
-                  validate: shouldBeMoreThanZero,
-                }}
-                type="number"
-                size="md"
-                className={styles.timeInput}
-                control={control}
-              />
-            </Group>
-            <Group position="apart">
+              <label htmlFor="enable-time-limit">Time limit per question (in seconds)</label>
+            </div>
+            <FormInput
+              name="timeLimit"
+              id="timeLimit"
+              aria-label="Seconds per question"
+              disabled={timeLimit === null}
+              rules={{
+                validate: shouldBeMoreThanZero,
+              }}
+              type="number"
+              size="md"
+              className="w-20 flex-none"
+              control={control}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
               <Checkbox
-                radius="xl"
-                size="md"
-                mb="xs"
-                ml="md"
-                label="Time limit to choose a question (in seconds)"
+                id="enable-selection-time-limit"
+                aria-label="Enable question selection time limit"
                 checked={selectionTimeLimit !== null}
-                onChange={() => {
+                onCheckedChange={() => {
                   if (selectionTimeLimit === null) {
                     setValue('selectionTimeLimit', 30);
                   } else {
@@ -338,63 +330,41 @@ export default function ConfigureGame({ quizId, userName = 'guest' }) {
                   }
                 }}
               />
-              <FormInput
-                name="selectionTimeLimit"
-                id="selectionTimeLimit"
-                disabled={selectionTimeLimit === null}
-                rules={{
-                  validate: shouldBeMoreThanZero,
-                }}
-                type="number"
-                size="md"
-                className={styles.timeInput}
-                control={control}
-              />
-            </Group>
-            <button className="displayNone" id="btnGameFormSubmit" type="submit">
-              Submit
-            </button>
-          </form>
-        </Grid.Col>
+              <label htmlFor="enable-selection-time-limit">Time limit to choose a question (in seconds)</label>
+            </div>
+            <FormInput
+              name="selectionTimeLimit"
+              id="selectionTimeLimit"
+              aria-label="Seconds to choose a question"
+              disabled={selectionTimeLimit === null}
+              rules={{
+                validate: shouldBeMoreThanZero,
+              }}
+              type="number"
+              size="md"
+              className="w-20 flex-none"
+              control={control}
+            />
+          </div>
+          <button className="hidden" id="btnGameFormSubmit" type="submit">
+            Submit
+          </button>
+        </form>
       </div>
-      <Grid.Col lg={6} md={8} sm={10} px="lg" mx="lg" mt="md">
-        {numOfQuestions !== null && teams.length > numOfQuestions && (
-          <Alert
-            title="Not enough questions"
-            color="blue"
-            variant="light"
-            radius="md"
-            p="md"
-            mb="md"
-            className={styles.questionCountAlert}
-            icon={
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 11v6" />
-                <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none" />
-              </svg>
-            }>
-            This quiz has fewer questions ({numOfQuestions}) than teams ({teams.length}). Add questions or use fewer
-            teams so each team can answer the same number of questions.
-          </Alert>
-        )}
-        <Button
-          onClick={submitGameForm}
-          disabled={numOfQuestions === null || teams.length > numOfQuestions}
-          variant="gradient"
-          size="lg"
-          fullWidth
-          leftIcon={<Icon name="done" color="#ffffff" />}>
-          Play Game
-        </Button>
-      </Grid.Col>
-    </Grid>
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background px-6 py-4 backdrop-blur-sm">
+        <div className="mx-auto w-full max-w-[980px]">
+          <Button
+            onClick={submitGameForm}
+            disabled={numOfQuestions === null || hasTooFewQuestions}
+            variant="filled"
+            size="lg"
+            className="w-full rounded-xl border-0 bg-game-start text-on-solid hover:opacity-95"
+            leftIcon={<Icon name="done" color="currentColor" />}
+          >
+            Play Game
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

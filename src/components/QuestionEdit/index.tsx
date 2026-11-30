@@ -1,13 +1,15 @@
-import React, { useState, forwardRef } from 'react';
-import styles from './styles.module.css';
+import { useMemo, useState, forwardRef } from 'react';
 import { useStore } from '../../useStore';
 import { useForm, FieldValues, useFieldArray } from 'react-hook-form';
-import { FormInput, FormTextArea } from '../FormInputs';
 import { getEmptyOptions, getEmptyOption } from '../../helpers';
-import { Title, Card, Button, ActionIcon, Text, Checkbox, Tabs, Group, TabsValue } from '@mantine/core';
-import Icon from '../Icon';
-import classNames from 'classnames';
+import { FormInput, FormTextArea } from '../FormInputs';
 import { getTextContent, getImageOrTextContent, getCleanText } from '../../helpers/dom';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import Icon from '../Icon';
+import { hasValidQuestionPoints } from '../../helpers/quizViewHelper';
 
 interface Props {
   questionNum: number;
@@ -15,11 +17,12 @@ interface Props {
   saveQuestion: any;
 }
 
-function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref) {
+function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref: any) {
+  const draftQuestion = useMemo(() => JSON.parse(JSON.stringify(question)), [question]);
   const { handleSubmit, setValue, watch, control } = useForm({
     defaultValues: {
-      ...question,
-      options: question.options.length > 0 ? question.options : getEmptyOptions(2),
+      ...draftQuestion,
+      options: draftQuestion.options.length > 0 ? draftQuestion.options : getEmptyOptions(2),
     },
   });
   const { fields, append, remove } = useFieldArray({
@@ -27,7 +30,7 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref) {
     name: 'options',
   });
   const options = watch('options');
-  const [optionType, setOptionType] = useState<TabsValue>(
+  const [optionType, setOptionType] = useState<string>(
     options.length === 1 && options[0].isCorrect ? 'withoutOptions' : 'withOptions',
   );
   const [focusOnLastOption, setFocusOnLastOption] = useState(false);
@@ -125,24 +128,20 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref) {
   }
 
   return (
-    <Card shadow="sm" mx="auto" maw={800} withBorder className={'secondaryCard slideDown'}>
+    <Card className="w-full max-w-none border bg-[var(--secondary-card-bg)] p-3 shadow-sm sm:p-6">
       <form onSubmit={handleSubmit(onFormSubmit)} ref={ref}>
-        <Group position="apart" mb="lg">
-          <Group>
-            <Title mr="xl" order={4}>
-              Question {questionNum}
-            </Title>
-            <Text weight="bold" component="span" size="sm">
-              Points:
-            </Text>
+        <div className="mb-3 flex flex-wrap items-center gap-3 sm:mb-5 sm:gap-8">
+          <h4 className="text-lg font-bold">Question {questionNum}</h4>
+          <div className="flex items-center gap-4">
+            <label htmlFor="points" className="text-sm font-bold">Points</label>
             <FormInput
               name="points"
               id="points"
               rules={{
                 required: 'Required',
-                validate: (value: number) => (value && value > 0) || 'Must be greater than 0',
+                validate: (value: number) => hasValidQuestionPoints(value) || 'Enter a whole number of at least 1',
               }}
-              className={styles.pointsInput}
+              className="w-[110px]"
               type="number"
               placeholder="Points"
               variant="filled"
@@ -150,8 +149,8 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref) {
               radius="sm"
               control={control}
             />
-          </Group>
-        </Group>
+          </div>
+        </div>
         <FormTextArea
           name="text"
           rules={{
@@ -159,30 +158,29 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref) {
             validate: (value: string) => !!getTextContent(value) || 'The question text should not be empty!',
           }}
           label={
-            <Text weight="bold" className="mb-md">
+            <span className="mb-1 flex items-center gap-2 font-bold sm:mb-3">
               Question text <MarkDownLogo />
-            </Text>
+            </span>
           }
           size="md"
-          className={classNames('resizeVertical', styles.questionText)}
+          className="w-full"
           control={control}
           autoFocus
           isRichText
         />
-        <Tabs variant="pills" pt="xl" defaultValue={optionType} keepMounted={false} onTabChange={onTabChange}>
-          <Tabs.List>
-            <Tabs.Tab value="withOptions">With Options</Tabs.Tab>
-            <Tabs.Tab value="withoutOptions">Without Options</Tabs.Tab>
-          </Tabs.List>
-          <Tabs.Panel value="withOptions">
-            {fields.map((item, idx) => (
-              <Group pt="sm" pb="sm" key={options[idx].optionId}>
+        <Tabs defaultValue={optionType} onValueChange={onTabChange} className="pt-3 sm:pt-6">
+          <TabsList className="flex w-full flex-wrap sm:w-fit">
+            <TabsTrigger className="min-w-0 flex-1 px-2 sm:min-w-[140px]" value="withOptions">With Options</TabsTrigger>
+            <TabsTrigger className="min-w-0 flex-1 px-2 sm:min-w-[140px]" value="withoutOptions">Without Options</TabsTrigger>
+          </TabsList>
+          <TabsContent value="withOptions" className="mt-2 sm:mt-6">
+            {fields.map((item: any, idx: number) => (
+              <div className="flex items-start gap-1.5 py-2 sm:gap-4 sm:py-3" key={options[idx].optionId}>
                 <Checkbox
-                  radius="xl"
-                  size="md"
-                  mb="xs"
+                  aria-label={`Mark option ${idx + 1} correct`}
                   checked={options[idx].isCorrect}
-                  onChange={(ev) => setCorrectOption(options[idx].optionId, ev)}
+                  className="mt-8 size-6 rounded-md sm:mt-[54px] sm:size-8 sm:rounded-[8px]"
+                  onCheckedChange={(ev: any) => setCorrectOption(options[idx].optionId, { target: { checked: ev } })}
                 />
                 <FormTextArea
                   name={`options[${idx}].text`}
@@ -191,31 +189,33 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref) {
                     validate: (value: string) => !!getImageOrTextContent(value) || 'Option should not be empty!',
                   }}
                   label={
-                    <Text weight="bold" className="mb-md">
+                    <span className="mb-1 flex items-center gap-2 font-bold sm:mb-3">
                       Option {idx + 1} <MarkDownLogo />
-                    </Text>
+                    </span>
                   }
-                  className={classNames(styles.optionText)}
+                  className="min-w-0 sm:mb-2.5 sm:mr-2.5"
                   control={control}
                   isRichText
                   autoFocus={idx === fields.length - 1 && focusOnLastOption}
                 />
-                <ActionIcon mb="xs" variant="transparent" onClick={() => removeOption(idx)}>
-                  <Icon width="20" name="trash" />
-                </ActionIcon>
-              </Group>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="mt-8 shrink-0 max-sm:size-7 sm:mb-2 sm:mt-[54px]"
+                  aria-label={`Remove option ${idx + 1}`}
+                  onClick={() => removeOption(idx)}>
+                  <Icon width="20" name="trash" className="max-sm:size-4" aria-hidden="true" />
+                </Button>
+              </div>
             ))}
-            <Button
-              mt="md"
-              variant="default"
-              id="addOptionBtn"
-              onClick={addOption}
-              leftIcon={<Icon name="plus" width={18} />}>
+            <Button type="button" variant="default" id="addOptionBtn" onClick={addOption} className="mt-3 rounded-xl">
+              <Icon name="plus" width={18} className="mr-2" />
               Add option
             </Button>
-          </Tabs.Panel>
-          <Tabs.Panel value="withoutOptions">
-            {fields.map((item, idx) => (
+          </TabsContent>
+          <TabsContent value="withoutOptions" className="mt-2 sm:mt-6">
+            {fields.map((item: any, idx: number) => (
               <FormTextArea
                 name={`options[${idx}].text`}
                 key={item.id}
@@ -225,17 +225,17 @@ function QuestionEdit({ questionNum, question, saveQuestion }: Props, ref) {
                     !!getImageOrTextContent(value) || 'The correct answer should not be empty!',
                 }}
                 label={
-                  <Text weight="bold" mt="lg" className="mb-md">
+                  <span className="mb-1 flex items-center gap-2 font-bold sm:mb-3">
                     Correct answer <MarkDownLogo />
-                  </Text>
+                  </span>
                 }
                 control={control}
-                className={classNames(styles.optionText)}
+                className="w-full min-w-0 sm:mb-2.5"
                 isRichText
                 autoFocus
               />
             ))}
-          </Tabs.Panel>
+          </TabsContent>
         </Tabs>
       </form>
     </Card>
@@ -248,7 +248,7 @@ const MarkDownLogo = () => (
     href="https://commonmark.org/help/"
     target="_blank"
     rel="noreferrer">
-    <Icon name="markdown" width="20" className={styles.markdownImg} />
+    <Icon name="markdown" width="20" className="align-middle" />
   </a>
 );
 
