@@ -20,7 +20,7 @@ type Props = {
   setExpandedQuestionIndex: (idx: number | null | 'all') => void;
   handleRearrangeQuestions: () => void;
   rearrangeMode: boolean;
-  handleMoveQuestions: Function;
+  handleMoveQuestions: (questionId: Question['questionId']) => void;
   onAddQuestion: () => void;
   onEditQuestion: (idx: number) => void;
 };
@@ -61,8 +61,7 @@ export default function QuestionsListPanel({
     onAddQuestion();
   };
 
-  function handleDeleteQuestion(ev, index: number) {
-    ev.stopPropagation();
+  function handleDeleteQuestion(index: number) {
     const question = questions[index];
 
     if (isValidQuestion(question)) {
@@ -155,21 +154,18 @@ export default function QuestionsListPanel({
         handle=".questionHandle"
         setList={onQuestionSwap}
       >
-        {questions.map((item: any, idx) => (
+        {questions.map((item, idx) => (
           <QuestionView
             questionNum={idx + 1}
             question={item}
             key={item.questionId}
             isValidQuestion={isValidQuestion(item)}
-            setActiveQuestion={(ev) => {
-              ev.stopPropagation();
-              onEditQuestion(idx);
-            }}
-            deleteQuestion={(ev) => handleDeleteQuestion(ev, idx)}
+            editQuestion={() => onEditQuestion(idx)}
+            deleteQuestion={() => handleDeleteQuestion(idx)}
             isExpanded={expandedQuestionIndex === 'all' || expandedQuestionIndex === idx}
-            setExpandedQuestionIndex={setExpandedQuestionIndex}
+            onExpandedChange={(isExpanded) => setExpandedQuestionIndex(isExpanded ? idx : null)}
             rearrangeMode={rearrangeMode}
-            handleMoveQuestions={handleMoveQuestions}
+            moveQuestion={() => handleMoveQuestions(item.questionId)}
           />
         ))}
       </ReactSortable>

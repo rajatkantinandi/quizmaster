@@ -79,18 +79,18 @@ export default function QuestionsList({
       <Accordion
         type="multiple"
         defaultValue={categories.map((x) => `${x.categoryId}`)}
-        className="grid grid-cols-1 justify-start gap-5 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 items-start justify-start gap-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-200 sm:grid-cols-2 xl:grid-cols-3"
       >
         {categories.map((category) => (
           <AccordionItem
-            className="flex-1 border-0 bg-muted px-5 pb-5"
+            className="border-0 bg-muted px-5"
             key={category.categoryId}
             value={`${category.categoryId}`}
           >
             <AccordionTrigger>
               <h6 className="text-base font-semibold">{category.categoryName}</h6>
             </AccordionTrigger>
-            <AccordionContent>
+            <AccordionContent className="pb-9">
               <div className="flex flex-col gap-2">
                 {category.questions.map((question) => (
                   <Button

@@ -24,7 +24,7 @@ import { useTheme } from '@/components/providers/theme-provider';
 import { cn } from '@/lib/utils';
 
 function AppLayout() {
-  const { theme, canToggleTheme, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { userName, viewType, id } = useParams();
   const { searchQuiz, quizzes, searchQuery, clearSearch } = useStore();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -85,7 +85,7 @@ function AppLayout() {
   return isValidUser ? (
     <>
       <title>{`${capitalizeFirstLetter(viewType).replace('-', ' ')} - Quizmaster`}</title>
-      <div className="min-h-screen flex flex-col">
+      <div className="flex min-h-dvh flex-col">
         <header ref={headerRef} className="sticky top-0 z-50 w-full border-b bg-background">
           <div
             className={cn(
@@ -115,17 +115,15 @@ function AppLayout() {
                   <Search className="size-5" aria-hidden="true" />
                 </Button>
               )}
-              {canToggleTheme && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleTheme}
-                  aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
-                  title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
-                >
-                  {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+                title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+              >
+                {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
+              </Button>
               {(quizzes.length > 0 || viewType !== 'my-quizzes') && (
                 <Button className="size-10 p-0 xl:w-auto xl:gap-2 xl:px-4" onClick={showDemoVideo} title="Watch demo">
                   <Icon color="currentColor" name="playCircle" aria-hidden="true" width={20} />
@@ -191,11 +189,16 @@ function AppLayout() {
             </div>
           </div>
         </header>
-        <main className="w-full flex-1 bg-[var(--off-white)] px-3 pt-4 sm:px-6">
+        <main
+          className={cn(
+            'w-full flex-1 bg-[var(--off-white)] px-3 pt-4 sm:px-6',
+            viewType === 'my-quizzes' && 'max-lg:flex max-lg:flex-col',
+          )}
+        >
           {getTabsView()}
         </main>
-        <Footer />
       </div>
+      <Footer />
     </>
   ) : (
     <CheckAuthAndNavigate />

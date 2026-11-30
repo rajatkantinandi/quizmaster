@@ -141,7 +141,7 @@ export default function Timer({
         variant="ghost"
         size="icon"
         className={cn(
-          'h-full w-9 border-0 p-0 lg:absolute lg:left-3 lg:top-3 lg:h-[124px] lg:w-[124px] lg:rounded-full lg:bg-transparent lg:transition-opacity lg:duration-300',
+          'h-full w-9 border-0 p-0 before:absolute before:inset-0 lg:absolute lg:left-3 lg:top-3 lg:h-[124px] lg:w-[124px] lg:rounded-full lg:bg-transparent lg:transition-opacity lg:duration-300 lg:before:hidden',
           isTimerRunning && 'lg:opacity-0 lg:hover:opacity-100 lg:focus-visible:opacity-100',
         )}
         aria-label={isTimerRunning ? 'Pause timer' : 'Start timer'}

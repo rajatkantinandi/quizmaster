@@ -16,13 +16,10 @@ function renderTheme() {
   );
 }
 
-function setMediaPreferences({ isDesktop = true, prefersDark = true } = {}) {
-  const mediaQuery = (media: string, matches: boolean) =>
-    Object.assign(new EventTarget(), { media, matches, onchange: null, addListener: jest.fn(), removeListener: jest.fn() });
-  const desktop = mediaQuery('(min-width: 768px)', isDesktop);
-  const systemDark = mediaQuery('(prefers-color-scheme: dark)', prefersDark);
-  window.matchMedia = jest.fn((query) => (query === desktop.media ? desktop : systemDark));
-  return { desktop, systemDark };
+function setSystemTheme(prefersDark = true) {
+  const systemDark = Object.assign(new EventTarget(), { matches: prefersDark });
+  window.matchMedia = jest.fn().mockReturnValue(systemDark);
+  return systemDark;
 }
 
 function changeMediaPreference(query: EventTarget & { matches: boolean }, matches: boolean) {
@@ -35,7 +32,7 @@ function changeMediaPreference(query: EventTarget & { matches: boolean }, matche
 beforeEach(() => {
   localStorage.clear();
   document.documentElement.className = '';
-  setMediaPreferences();
+  setSystemTheme();
 });
 
 test('uses the system dark preference without a saved choice', () => {
@@ -46,20 +43,20 @@ test('uses the system dark preference without a saved choice', () => {
 });
 
 test('keeps an explicit light choice when the system prefers dark', () => {
-  localStorage.setItem('theme', 'light');
+  localStorage.setItem('themePreference', 'light');
   renderTheme();
   expect(document.documentElement).toHaveClass('light');
   expect(screen.getByRole('button', { name: 'Use dark theme' })).toBeInTheDocument();
 });
 
 test('ignores an invalid saved theme', () => {
-  localStorage.setItem('theme', 'invalid');
+  localStorage.setItem('themePreference', 'invalid');
   renderTheme();
   expect(document.documentElement).toHaveClass('dark');
 });
 
-test('follows live system changes on a phone with a saved desktop theme', () => {
-  const { desktop, systemDark } = setMediaPreferences({ isDesktop: false });
+test('follows the system when an older version saved a theme', () => {
+  const systemDark = setSystemTheme();
   localStorage.setItem('theme', 'light');
   renderTheme();
 
@@ -71,13 +68,10 @@ test('follows live system changes on a phone with a saved desktop theme', () => 
 
   changeMediaPreference(systemDark, true);
   expect(document.documentElement).toHaveClass('dark');
-
-  changeMediaPreference(desktop, true);
-  expect(document.documentElement).toHaveClass('light');
 });
 
-test('follows system changes on desktop until the user chooses a theme', async () => {
-  const { systemDark } = setMediaPreferences();
+test('follows system changes until the user chooses a theme', async () => {
+  const systemDark = setSystemTheme();
   const user = userEvent.setup();
   renderTheme();
 
@@ -96,7 +90,6 @@ test('remembers a theme change after the app is mounted again', async () => {
   const { unmount } = renderTheme();
   await user.click(screen.getByRole('button', { name: 'Use light theme' }));
   expect(document.documentElement).toHaveClass('light');
-  expect(localStorage.getItem('theme')).toBe('light');
   unmount();
 
   renderTheme();

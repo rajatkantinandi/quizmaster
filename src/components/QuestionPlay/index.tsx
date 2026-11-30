@@ -61,7 +61,7 @@ export default function QuestionPlay({
   }, [selectedOptionIds]);
 
   return (
-    <Card className="my-0 break-words border border-[var(--qm-card-border)] bg-[var(--secondary-card-bg)] px-3 py-5 shadow-sm sm:px-6 [&_pre]:overflow-x-auto">
+    <Card className="my-0 break-words border border-[var(--qm-card-border)] bg-[var(--secondary-card-bg)] px-3 py-5 shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-200 sm:px-6 [&_pre]:overflow-x-auto">
       <form
         onSubmit={handleSubmit(() => {
           if (selectedChoices) {

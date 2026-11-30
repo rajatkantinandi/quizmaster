@@ -25,7 +25,11 @@ function CreateQuizButton({ userName, isFloating = false }: Props): React.JSX.El
   );
 
   if (isFloating) {
-    return <div className="fixed bottom-8 right-8">{Btn}</div>;
+    return (
+      <div className="sticky bottom-[env(safe-area-inset-bottom,0px)] mt-auto self-end py-3 lg:fixed lg:bottom-8 lg:right-8 lg:mt-0 lg:py-0">
+        {Btn}
+      </div>
+    );
   }
 
   return Btn;
