@@ -113,10 +113,12 @@ export default function ConfigureQuiz({
     (async () => {
       let quiz;
       if (isPreview) {
-        const quizName = searchParams.get('quizName');
+        const slug = searchParams.get('slug');
+        const name = searchParams.get('quizName');
+        const catalogQuizReference = slug ? { slug } : name ? { name } : null;
 
         try {
-          quiz = quizName ? await saveCatalogQuizForPreview(quizName) : null;
+          quiz = catalogQuizReference ? await saveCatalogQuizForPreview(catalogQuizReference) : null;
         } catch {
           setPreviewError('Could not load this catalog quiz. Please try again.');
           return;

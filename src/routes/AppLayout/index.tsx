@@ -4,7 +4,7 @@ import ConfigureQuiz from '../ConfigureQuiz';
 import CreateQuiz from '../CreateQuiz';
 import ConfigureGame from '../ConfigureGame';
 import PlayQuiz from '../PlayQuiz';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { useStore } from '../../useStore';
 import Icon from '../../components/Icon';
 import CheckAuthAndNavigate from '../../components/CheckAuthAndNavigate';
@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 function AppLayout() {
   const { theme, toggleTheme } = useTheme();
   const { userName, viewType, id } = useParams();
+  const { search } = useLocation();
   const { searchQuiz, quizzes, searchQuery, clearSearch } = useStore();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const searchId = useId();
@@ -66,7 +67,7 @@ function AppLayout() {
         return <Quizzes userName={userName} />;
       case 'configure-quiz': {
         if (id) {
-          return <ConfigureQuiz quizId={id} userName={userName} />;
+          return <ConfigureQuiz key={id === 'preview' ? search : undefined} quizId={id} userName={userName} />;
         } else {
           return <CreateQuiz userName={userName} />;
         }
