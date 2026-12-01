@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { getQuizFromCatalog } from '../../helpers/importExport';
 import { useStore, useStoreValue } from '../../useStore';
 import ConfigureQuiz from './index';
 
@@ -53,8 +54,10 @@ const exampleQuestion = {
 };
 
 function openQuiz(category, createOrUpdateQuiz = jest.fn(), quizId = '1') {
+  const quiz = { name: 'Quiz under review', categories: [category].flat() };
   const store = {
-    getQuiz: jest.fn().mockResolvedValue({ name: 'Quiz under review', categories: [category].flat() }),
+    getQuiz: jest.fn().mockResolvedValue(quiz),
+    saveCatalogQuizForPreview: jest.fn().mockResolvedValue(quiz),
     sendBeaconPost: jest.fn(),
     createOrUpdateQuiz,
     showAlert: jest.fn(),
@@ -63,8 +66,12 @@ function openQuiz(category, createOrUpdateQuiz = jest.fn(), quizId = '1') {
   };
   (useStore as unknown as jest.Mock).mockReturnValue(store);
   (useStoreValue as jest.Mock).mockImplementation((key) => store[key]);
+  renderQuiz(quizId, quizId === 'preview' ? '/?quizName=Quiz%20under%20review' : '/');
+}
+
+function renderQuiz(quizId: string, initialEntry: string) {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route path="/" element={<ConfigureQuiz quizId={quizId} userName="guest" />} />
         <Route path="/my-quizzes/guest" element={<h1>My quizzes</h1>} />
@@ -73,6 +80,25 @@ function openQuiz(category, createOrUpdateQuiz = jest.fn(), quizId = '1') {
     </MemoryRouter>,
   );
 }
+
+test.each([
+  [404, 'Catalog quiz not found.'],
+  [503, 'Could not load this catalog quiz. Please try again.'],
+])('shows an error and a way back to the catalog when the quiz request returns %s', async (status, message) => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn().mockResolvedValue({ ok: false, status });
+  (useStore as unknown as jest.Mock).mockReturnValue({ saveCatalogQuizForPreview: getQuizFromCatalog });
+
+  try {
+    renderQuiz('preview', '/?quizName=Unavailable%20quiz');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    await userEvent.click(screen.getByRole('button', { name: 'Back to Catalog' }));
+    expect(screen.getByRole('heading', { name: 'Catalog' })).toBeVisible();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
 
 test.each([
   ['1', 'My quizzes'],
