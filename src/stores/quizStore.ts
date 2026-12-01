@@ -291,13 +291,13 @@ export const getQuizStore = (set: Function, get: Function) => ({
     }
 
     const getCatalogList: QuizState['getCatalogList'] = get().getCatalogList;
-    const entry =
+    const name =
       'slug' in reference
-        ? (await getCatalogList()).find(({ slug }) => slug === reference.slug)
-        : { name: reference.name, csvFile: `${reference.name}.csv` };
-    if (!entry?.csvFile) return null;
+        ? (await getCatalogList()).find(({ slug }) => slug === reference.slug)?.name
+        : reference.name;
+    if (!name) return null;
 
-    const quiz = await getQuizFromCatalog(entry.name, entry.csvFile);
+    const quiz = await getQuizFromCatalog(name);
     if (!quiz) return null;
 
     previewQuiz = quiz;
@@ -356,7 +356,6 @@ const fetchCatalogList = async (): Promise<CatalogListItem[]> => {
 export type CatalogListItem = {
   name: string;
   slug?: string;
-  csvFile?: string;
   numOfCategories: number;
   numOfQuestions: number;
   createDate: string;

@@ -8,7 +8,7 @@ Hosted via [vercel](https://quizmaster.vercel.app/)
 
 - All data is stored offline in indexedDB.
 - You can create custom quizzes with various categories and questions.
-- You can use a quiz from the curated catalog in `data/catalogList.json`. To rename a quiz, update its `name` and keep its `slug` and `csvFile` so existing preview links still work.
+- You can use a quiz from the curated catalog in `data/catalogList.json`. To rename a quiz, update its `name` and rename the CSV to match. Keep its `slug` so preview links still work.
 - You can download quizzes & share them with your friends or keep them as a backup.
 - Later if you change your device or browser, you can import those downloaded quizzes. Or your friend can import quizzes you share with them and use them.
 - Editing quizzes are saved as `draft` automatically once you save a question.

@@ -175,8 +175,8 @@ const getQuizFromJSON = (quizJson: QuizJSON) => {
   return quiz;
 };
 
-export const getQuizFromCatalog = async (name: string, csvFile: string): Promise<Omit<Quiz, 'quizId'> | null> => {
-  const url = process.env.REACT_APP_CATALOG_BASE_URL + encodeURIComponent(csvFile);
+export const getQuizFromCatalog = async (name: string): Promise<Omit<Quiz, 'quizId'> | null> => {
+  const url = process.env.REACT_APP_CATALOG_BASE_URL + encodeURIComponent(name) + '.csv';
   const response = await fetch(url);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Catalog quiz request failed with status ${response.status}`);

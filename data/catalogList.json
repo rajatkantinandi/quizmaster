@@ -2,7 +2,6 @@
   {
     "name": "Independence day quiz",
     "slug": "independence-day-quiz",
-    "csvFile": "Independence day quiz.csv",
     "numOfCategories": 2,
     "numOfQuestions": 20,
     "createDate": "2023-08-21T11:26:08.299Z",
@@ -11,7 +10,6 @@
   {
     "name": "Geopolitics",
     "slug": "geopolitics",
-    "csvFile": "Geopolitics.csv",
     "createDate": "2023-09-22T07:30:30.717Z",
     "numOfCategories": 2,
     "numOfQuestions": 16,
@@ -20,7 +18,6 @@
   {
     "name": "Lifestyle and food",
     "slug": "lifestyle-and-food",
-    "csvFile": "Lifestyle and food.csv",
     "createDate": "2023-10-01T11:26:08.299Z",
     "numOfCategories": 3,
     "numOfQuestions": 20,
@@ -29,7 +26,6 @@
   {
     "name": "Investment Quiz",
     "slug": "investment-quiz",
-    "csvFile": "Investment Quiz.csv",
     "createDate": "2023-10-07T11:26:08.299Z",
     "numOfCategories": 2,
     "numOfQuestions": 20,
@@ -38,7 +34,6 @@
   {
     "name": "Science Quiz",
     "slug": "science-quiz",
-    "csvFile": "Science Quiz.csv",
     "createDate": "2023-10-07T11:26:08.299Z",
     "numOfCategories": 2,
     "numOfQuestions": 20,
@@ -47,7 +42,6 @@
   {
     "name": "World war 2",
     "slug": "world-war-2",
-    "csvFile": "World war 2.csv",
     "createDate": "2023-10-07T11:26:08.299Z",
     "numOfCategories": 2,
     "numOfQuestions": 20,
@@ -56,7 +50,6 @@
   {
     "name": "Universe & solar system",
     "slug": "universe-and-solar-system",
-    "csvFile": "Universe & solar system.csv",
     "createDate": "2023-10-09T11:26:08.299Z",
     "numOfCategories": 2,
     "numOfQuestions": 20,
@@ -65,7 +58,6 @@
   {
     "name": "Superhero stories",
     "slug": "superhero-stories",
-    "csvFile": "Superhero stories.csv",
     "createDate": "2023-10-21T11:26:08.299Z",
     "numOfCategories": 3,
     "numOfQuestions": 31,
@@ -74,7 +66,6 @@
   {
     "name": "ICC Men's Cricket World Cup",
     "slug": "icc-mens-cricket-world-cup",
-    "csvFile": "ICC Men's Cricket World Cup.csv",
     "createDate": "2023-12-25T11:26:08.299Z",
     "numOfCategories": 2,
     "numOfQuestions": 30,
@@ -83,7 +74,6 @@
   {
     "name": "AI and Machine Learning",
     "slug": "ai-and-machine-learning",
-    "csvFile": "AI and Machine Learning.csv",
     "createDate": "2024-04-21T11:26:08.299Z",
     "numOfCategories": 3,
     "numOfQuestions": 39,
@@ -92,7 +82,6 @@
   {
     "name": "Indian languages",
     "slug": "indian-languages",
-    "csvFile": "Indian languages.csv",
     "createDate": "2024-02-10T11:26:08.299Z",
     "numOfCategories": 2,
     "numOfQuestions": 23,
@@ -101,7 +90,6 @@
   {
     "name": "Big Business Groups of India",
     "slug": "big-business-groups-of-india",
-    "csvFile": "Big Business Groups of India.csv",
     "createDate": "2024-09-07T11:26:08.299Z",
     "numOfQuestions": 20,
     "numOfCategories": 2,

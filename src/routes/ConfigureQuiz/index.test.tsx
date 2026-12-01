@@ -97,11 +97,11 @@ test.each([
     if (url.endsWith('catalogList.json')) {
       return {
         ok: true,
-        json: async () => [{ slug: 'science-quiz', name: 'Science and Nature', csvFile: 'Science Quiz.csv' }],
+        json: async () => [{ slug: 'science-quiz', name: 'Science and Nature' }],
       };
     }
 
-    if (url.endsWith('Science%20Quiz.csv')) {
+    if (url.endsWith(`${encodeURIComponent(title)}.csv`)) {
       return {
         ok: true,
         text: async () => 'Category name,Science\nQuestion 1,Points,Option 1 ✅,Option 2\nWhich is a planet?,100,Mars,Sun',
