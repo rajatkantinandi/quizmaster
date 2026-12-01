@@ -253,7 +253,7 @@ export const getQuizStore = (set: Function, get: Function) => ({
   },
   sortCatalogQuizzes: (sortBy) => {
     set((state: QuizState) => {
-      state.catalogList = getSortedQuizzes(sortBy, state.catalogList || []);
+      if (state.catalogList) state.catalogList = getSortedQuizzes(sortBy, state.catalogList);
     });
   },
   getInCompletedGame: async (quizId) => {
@@ -267,31 +267,43 @@ export const getQuizStore = (set: Function, get: Function) => ({
       return response;
     }
   },
-  getCatalogList: async () => {
-    if (!get().catalogList) {
-      const catalogList = await fetchCatalogList();
+  getCatalogList: async (): Promise<CatalogListItem[]> => {
+    const cachedCatalogList: CatalogListItem[] | null = get().catalogList;
+    if (cachedCatalogList) return cachedCatalogList;
 
-      set((state: QuizState) => {
-        state.catalogList = catalogList;
-      });
-    }
+    const catalogList = await fetchCatalogList();
+    set((state: QuizState) => {
+      state.catalogList = catalogList;
+    });
+    return catalogList;
   },
   catalogQuizzes: {} as Record<string, PreviewQuiz>,
   updatePreviewQuiz: (quiz: PreviewQuiz | null) => {
     previewQuiz = quiz;
   },
-  saveCatalogQuizForPreview: async (quizName: string) => {
+  saveCatalogQuizForPreview: async (reference: { slug: string } | { name: string }) => {
+    const cacheKey = 'slug' in reference ? `slug:${reference.slug}` : `name:${reference.name}`;
     const catalogQuizzes: QuizState['catalogQuizzes'] = get().catalogQuizzes;
-    const cachedQuiz = Object.prototype.hasOwnProperty.call(catalogQuizzes, quizName) ? catalogQuizzes[quizName] : null;
-    const quiz = cachedQuiz ?? (await getQuizFromCatalog(quizName));
+    const cachedQuiz = catalogQuizzes[cacheKey];
+    if (cachedQuiz) {
+      previewQuiz = cachedQuiz;
+      return cachedQuiz;
+    }
+
+    const getCatalogList: QuizState['getCatalogList'] = get().getCatalogList;
+    const entry =
+      'slug' in reference
+        ? (await getCatalogList()).find(({ slug }) => slug === reference.slug)
+        : { name: reference.name, csvFile: `${reference.name}.csv` };
+    if (!entry?.csvFile) return null;
+
+    const quiz = await getQuizFromCatalog(entry.name, entry.csvFile);
     if (!quiz) return null;
 
     previewQuiz = quiz;
-    if (!cachedQuiz) {
-      set((state: QuizState) => {
-        state.catalogQuizzes = { ...state.catalogQuizzes, [quizName]: quiz };
-      });
-    }
+    set((state: QuizState) => {
+      state.catalogQuizzes[cacheKey] = quiz;
+    });
     return quiz;
   },
 });
@@ -335,14 +347,16 @@ export interface QuizState extends Omit<ReturnType<typeof getQuizStore>, 'quizze
 const CATALOG_LIST_FILE_NAME = 'catalogList.json';
 const CATALOG_LIST_URL = `${process.env.REACT_APP_CATALOG_BASE_URL}${CATALOG_LIST_FILE_NAME}`;
 
-const fetchCatalogList = async () => {
+const fetchCatalogList = async (): Promise<CatalogListItem[]> => {
   const response = await fetch(CATALOG_LIST_URL);
-  const data = await response.json();
-  return data;
+  if (!response.ok) throw new Error(`Catalog request failed with status ${response.status}`);
+  return response.json();
 };
 
 export type CatalogListItem = {
   name: string;
+  slug?: string;
+  csvFile?: string;
   numOfCategories: number;
   numOfQuestions: number;
   createDate: string;

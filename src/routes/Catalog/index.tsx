@@ -10,6 +10,7 @@ const DEFAULT_SORT_BY = 'createDate';
 export default function Catalog({ userName }: any) {
   const { catalogList, getCatalogList, searchQuery, sortCatalogQuizzes } = useStore();
   const [sortBy, setSortBy] = useState(DEFAULT_SORT_BY);
+  const [catalogLoadFailed, setCatalogLoadFailed] = useState(false);
   const filteredCatalogList = useMemo(
     () =>
       searchQuery && catalogList
@@ -19,7 +20,7 @@ export default function Catalog({ userName }: any) {
   );
 
   useEffect(() => {
-    getCatalogList();
+    getCatalogList().catch(() => setCatalogLoadFailed(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -29,7 +30,7 @@ export default function Catalog({ userName }: any) {
   }, [sortBy, catalogList]);
 
   if (!catalogList) {
-    return <PageLoader />;
+    return catalogLoadFailed ? <p role="alert">Could not load the catalog. Please try again.</p> : <PageLoader />;
   }
 
   return (
@@ -51,6 +52,7 @@ export default function Catalog({ userName }: any) {
           <QuizCard
             quizMetadata={{
               name: item.name,
+              catalogSlug: item.slug,
               quizId: item.quizId,
               createDate: item.createDate,
               numOfCategories: item.numOfCategories,
