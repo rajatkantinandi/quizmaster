@@ -281,19 +281,18 @@ export const getQuizStore = (set: Function, get: Function) => ({
     previewQuiz = quiz;
   },
   saveCatalogQuizForPreview: async (quizName: string) => {
-    let quiz = get().catalogQuizzes[quizName];
+    const catalogQuizzes: QuizState['catalogQuizzes'] = get().catalogQuizzes;
+    const cachedQuiz = Object.prototype.hasOwnProperty.call(catalogQuizzes, quizName) ? catalogQuizzes[quizName] : null;
+    const quiz = cachedQuiz ?? (await getQuizFromCatalog(quizName));
+    if (!quiz) return null;
 
-    if (!quiz) {
-      quiz = await getQuizFromCatalog(quizName);
-    }
-
-    if (quiz) {
-      previewQuiz = quiz;
-
+    previewQuiz = quiz;
+    if (!cachedQuiz) {
       set((state: QuizState) => {
-        state.catalogQuizzes[quizName] = quiz;
+        state.catalogQuizzes = { ...state.catalogQuizzes, [quizName]: quiz };
       });
     }
+    return quiz;
   },
 });
 

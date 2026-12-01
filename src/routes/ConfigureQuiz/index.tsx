@@ -107,22 +107,31 @@ export default function ConfigureQuiz({
   quizNameRef.current = quizName;
   const isPreview = quizId === 'preview';
   const [isLoading, setIsLoading] = useState(true);
+  const [previewError, setPreviewError] = useState('');
 
   useEffect(() => {
     (async () => {
+      let quiz;
       if (isPreview) {
         const quizName = searchParams.get('quizName');
 
-        if (quizName) {
-          await saveCatalogQuizForPreview(quizName);
+        try {
+          quiz = quizName ? await saveCatalogQuizForPreview(quizName) : null;
+        } catch {
+          setPreviewError('Could not load this catalog quiz. Please try again.');
+          return;
         }
-      }
 
-      const quiz = await getQuiz(quizId, isPreview);
-
-      if (!quiz) {
-        navigate(`/my-quizzes`);
-        return;
+        if (!quiz) {
+          setPreviewError('Catalog quiz not found.');
+          return;
+        }
+      } else {
+        quiz = await getQuiz(quizId, false);
+        if (!quiz) {
+          navigate(`/my-quizzes`);
+          return;
+        }
       }
 
       setQuizName(quiz.name);
@@ -421,6 +430,15 @@ export default function ConfigureQuiz({
       questionSavePending.current = false;
       setIsSavingQuestion(false);
     }
+  }
+
+  if (previewError) {
+    return (
+      <div>
+        <p role="alert" className="mb-4">{previewError}</p>
+        <Button onClick={() => navigate(`/catalog/${userName}`, { replace: true })}>Back to Catalog</Button>
+      </div>
+    );
   }
 
   if (isLoading) {

@@ -175,16 +175,17 @@ const getQuizFromJSON = (quizJson: QuizJSON) => {
   return quiz;
 };
 
-export const getQuizFromCatalog = (name: string): Promise<Omit<Quiz, 'quizId'>> => {
-  return new Promise((resolve) => {
-    const url = process.env.REACT_APP_CATALOG_BASE_URL + encodeURIComponent(name) + '.csv';
+export const getQuizFromCatalog = async (name: string): Promise<Omit<Quiz, 'quizId'> | null> => {
+  const url = process.env.REACT_APP_CATALOG_BASE_URL + encodeURIComponent(name) + '.csv';
+  const response = await fetch(url);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Catalog quiz request failed with status ${response.status}`);
 
-    Papa.parse<string[]>(url, {
-      download: true,
-      complete: async (results) => {
-        const quiz = getQuizFromCsv(results.data, name);
-        resolve({ ...quiz, isAddedFromCatalog: true });
-      },
-    });
-  });
+  const { data } = Papa.parse<string[]>(await response.text());
+  const quiz = getQuizFromCsv(data, name);
+  if (!quiz.categories.some((category) => category.questions.length > 0)) {
+    throw new Error('Catalog quiz has no questions');
+  }
+
+  return { ...quiz, isAddedFromCatalog: true };
 };
