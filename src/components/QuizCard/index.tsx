@@ -11,6 +11,7 @@ import { useStore } from '../../useStore';
 
 type QuizMetadata = {
   name: string;
+  catalogSlug?: string;
   numOfCategories: number;
   numOfQuestions: number;
   isDraft?: boolean;
@@ -52,16 +53,18 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
     }
   }
 
-  async function previewQuiz(quizName: string) {
+  function previewQuiz() {
+    const { name, catalogSlug } = quizMetadata;
     setIsImportingFromCatalog(true);
     track(TrackingEvent.CATALOG_QUIZ_PREVIEWED, {
-      quizName,
+      quizName: name,
       isAddedFromCatalog: true,
       numOfCategories: quizMetadata.numOfCategories,
       numOfQuestions: quizMetadata.numOfQuestions,
     });
 
-    navigate(`/configure-quiz/${userName}/preview?quizName=${encodeURIComponent(quizName)}`);
+    const previewParams = new URLSearchParams(catalogSlug ? { slug: catalogSlug } : { quizName: name });
+    navigate(`/configure-quiz/${userName}/preview?${previewParams}`);
   }
 
   return (
@@ -118,7 +121,7 @@ export default function QuizCard({ quizMetadata, index, userName, handleDownload
               disabled={isImportingFromCatalog}
               onClick={() => {
                 if (quizMetadata.isInCatalog) {
-                  previewQuiz(quizMetadata.name);
+                  previewQuiz();
                 } else {
                   navigate(`/configure-quiz/${userName}/${quizMetadata.quizId}`);
                 }

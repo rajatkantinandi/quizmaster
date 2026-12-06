@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { getQuizFromCatalog } from '../../helpers/importExport';
+import { getQuizStore } from '../../stores/quizStore';
 import { useStore, useStoreValue } from '../../useStore';
 import ConfigureQuiz from './index';
 
@@ -81,16 +81,68 @@ function renderQuiz(quizId: string, initialEntry: string) {
   );
 }
 
+function renderCatalogPreview(search: string) {
+  const store = getQuizStore((update) => update(store), () => store);
+  (useStore as unknown as jest.Mock).mockReturnValue(store);
+  (useStoreValue as jest.Mock).mockImplementation((key) => store[key]);
+  renderQuiz('preview', `/?${search}`);
+}
+
+test.each([
+  ['slug=science-quiz', 'Science and Nature'],
+  ['quizName=Science%20Quiz', 'Science Quiz'],
+])('opens a catalog preview from %s', async (search, title) => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn(async (url: string) => {
+    if (url.endsWith('catalogList.json')) {
+      return {
+        ok: true,
+        json: async () => [{ slug: 'science-quiz', name: 'Science and Nature' }],
+      };
+    }
+
+    if (url.endsWith(`${encodeURIComponent(title)}.csv`)) {
+      return {
+        ok: true,
+        text: async () => 'Category name,Science\nQuestion 1,Points,Option 1 ✅,Option 2\nWhich is a planet?,100,Mars,Sun',
+      };
+    }
+
+    return { ok: false, status: 404 };
+  }) as jest.Mock;
+
+  try {
+    renderCatalogPreview(search);
+
+    expect(await screen.findByRole('heading', { name: title })).toBeVisible();
+    expect(screen.getByText('1 questions in category')).toBeVisible();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('shows an error when the catalog has no quiz with the requested slug', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] });
+
+  try {
+    renderCatalogPreview('slug=unknown');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Catalog quiz not found.');
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test.each([
   [404, 'Catalog quiz not found.'],
   [503, 'Could not load this catalog quiz. Please try again.'],
 ])('shows an error and a way back to the catalog when the quiz request returns %s', async (status, message) => {
   const originalFetch = global.fetch;
   global.fetch = jest.fn().mockResolvedValue({ ok: false, status });
-  (useStore as unknown as jest.Mock).mockReturnValue({ saveCatalogQuizForPreview: getQuizFromCatalog });
 
   try {
-    renderQuiz('preview', '/?quizName=Unavailable%20quiz');
+    renderCatalogPreview('quizName=Unavailable%20quiz');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     await userEvent.click(screen.getByRole('button', { name: 'Back to Catalog' }));
